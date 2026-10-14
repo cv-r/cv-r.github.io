@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.1",
-    "gsap": "^3.15.0",
     "tailwindcss": "^4.3.1",
     "vue": "^3.5.38",
     "vue-router": "^4.6.4"
@@ -21,6 +20,7 @@
     "@vue/tsconfig": "^0.9.1",
     "typescript": "~6.0.2",
     "vite": "^8.1.0",
+    "vite-imagetools": "^12.0.1",
     "vue-tsc": "^3.3.5"
   }
 }

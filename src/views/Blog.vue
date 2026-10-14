@@ -1,171 +1,180 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { featured, posts, seriesList } from '../data/content'
+import AiWorkflowPanel from '../components/AiWorkflowPanel.vue'
+import ProjectCarousel from '../components/ProjectCarousel.vue'
 
-/* ====== 系列教程 ====== */
-const seriesList = [
-  {
-    title: 'AI 学习路径',
-    subtitle: '从 0 到 1，成为 AI Native 工程师',
-    desc: '从认知转变、工具链、Prompt 工程到多 Agent 编排——系统化的 AI 开发能力进阶之路。',
-    route: '/series/ai-learn',
-    gradient: 'from-violet-600 to-indigo-600',
-    accent: 'violet' as const,
-    stats: { total: 11, done: 4 },
-    icon: '🤖',
-  },
-  {
-    title: 'Vue 3 源码',
-    subtitle: '从 0 到 1，逐行读懂核心源码',
-    desc: '响应式系统 → 虚拟 DOM → Diff 算法 → 编译器——循序渐进的手把手源码阅读指南。',
-    route: '/series/vue-source',
-    gradient: 'from-emerald-600 to-teal-600',
-    accent: 'emerald' as const,
-    stats: { total: 12, done: 3 },
-    icon: '📗',
-  },
-  {
-    title: 'React 源码',
-    subtitle: '从 0 到 1，深入 React 架构内核',
-    desc: 'JSX → Fiber → Reconciler → Hooks → Scheduler——写给工程师的源码深度指南。',
-    route: '/series/react-source',
-    gradient: 'from-sky-600 to-blue-600',
-    accent: 'sky' as const,
-    stats: { total: 13, done: 4 },
-    icon: '⚛️',
-  },
-]
-
-/* ====== 单篇文章 ====== */
-const posts = [
-  {
-    title: '前端工程化实践：从混乱到有序的组件库建设之路',
-    date: '2026-05-15',
-    tag: '工程化',
-    excerpt: '如何从 0 到 1 建设企业级组件库：设计规范、开发流程、文档体系、以及踩过的那些坑。'
-  },
-  {
-    title: 'Flutter 入门踩坑记：一个前端视角的跨端实践',
-    date: '2026-05-28',
-    tag: 'Flutter',
-    excerpt: '从零开始学 Flutter 的真实经历：Dart 语言特性、BLoC 状态管理、以及与 AI Coding 配合的高效学习路径。'
-  },
-  {
-    title: 'AI Native 开发不是口号——我在实际项目中怎么用 AI',
-    date: '2026-04-22',
-    tag: 'AI Coding',
-    excerpt: '不聊概念聊实战：在霸王茶姬、理想汽车等项目中，AI 到底帮我干了哪些活、提效了多少。'
-  },
-]
-
-const articleTags = [...new Set(posts.map(p => p.tag))]
+const articleTags = [...new Set(posts.map((p) => p.tag))]
 const activeTag = ref('全部')
 const filteredPosts = computed(() =>
-  activeTag.value === '全部' ? posts : posts.filter(p => p.tag === activeTag.value)
+  activeTag.value === '全部' ? posts : posts.filter((p) => p.tag === activeTag.value),
 )
-
 </script>
 
 <template>
-  <main class="pt-32 pb-20 px-6">
-    <div class="max-w-4xl mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-16">
-        <span class="text-4xl">📝</span>
-        <h1 class="mt-4 text-4xl font-black tracking-tight gradient-text">技能分享</h1>
-        <p class="mt-4 text-text-dim">系统化教程系列 · 源码解析 · 踩坑记录</p>
+  <main>
+    <!-- ═══════════════ 页头 ═══════════════ -->
+    <header class="relative overflow-hidden px-5 py-20 md:px-8 md:py-28">
+      <div
+        class="glow-orb animate-pulse-glow left-1/2 top-0 -translate-x-1/2 -translate-y-1/2"
+        style="width: 480px; height: 480px; opacity: 0.16"
+      />
+
+      <div class="relative mx-auto max-w-3xl text-center">
+        <p class="eyebrow">写作 / WRITING</p>
+        <h1 class="mt-3 text-4xl font-black tracking-tight md:text-5xl">
+          我写的<span class="gradient-text">东西</span>
+        </h1>
+        <p class="mx-auto mt-5 max-w-xl leading-relaxed text-dim">
+          自己做过的东西，读过的东西，以及一些当时没想清楚的地方。
+        </p>
       </div>
+    </header>
 
-      <!-- ═══════════ 系列教程 ═══════════ -->
-      <h2 class="text-lg font-bold text-text-dim uppercase tracking-wider mb-6">📚 系列教程</h2>
-      <div class="grid md:grid-cols-3 gap-5 mb-20">
-        <a
-          v-for="s in seriesList"
-          :key="s.title"
-          :href="s.route"
-          class="series-card glass rounded-2xl p-6 group transition-all duration-500 relative overflow-hidden"
-        >
-          <!-- 顶部装饰条 -->
-          <div :class="['h-1.5 rounded-full mb-5 bg-gradient-to-r', s.gradient]" />
+    <!-- ═══════════════ 作品详情 ═══════════════ -->
+    <section id="works" class="border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-6xl">
+        <p class="eyebrow text-center">作品 / WORKS</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">
+          {{ featured.title }}
+        </h2>
+        <p class="mt-4 text-center text-dim">{{ featured.subtitle }}</p>
 
-          <!-- Icon -->
-          <span class="text-3xl mb-4 block">{{ s.icon }}</span>
-
-          <h3 class="text-lg font-bold text-text-bright mb-1 group-hover:text-accent-light transition-colors">
-            {{ s.title }}
-          </h3>
-          <p class="text-xs text-accent-light font-medium mb-3">{{ s.subtitle }}</p>
-          <p class="text-text-dim text-sm leading-relaxed mb-4 flex-1">{{ s.desc }}</p>
-
-          <!-- Stats -->
-          <div class="flex items-center gap-3 text-xs text-text-dim">
-            <span>{{ s.stats.total }} 章</span>
-            <span class="text-green-400">{{ s.stats.done }} 篇已完成</span>
+        <div class="mt-12 grid gap-8 md:grid-cols-2 md:gap-12">
+          <!-- 截图位 -->
+          <div class="card overflow-hidden">
+            <ProjectCarousel :images="featured.images" :alt="featured.title" />
           </div>
 
-          <!-- Progress bar -->
-          <div class="mt-3 h-1 rounded-full bg-white/10 overflow-hidden">
-            <div
-              :class="['h-full rounded-full bg-gradient-to-r', s.gradient, 'transition-all duration-700']"
-              :style="{ width: `${(s.stats.done / s.stats.total) * 100}%` }"
-            />
+          <div>
+            <p class="text-xs font-semibold tracking-widest text-faint">关键点 / ENGINEERING</p>
+            <ul class="mt-4 space-y-3">
+              <li
+                v-for="point in featured.points"
+                :key="point"
+                class="flex gap-2.5 text-sm leading-relaxed text-dim"
+              >
+                <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                <span>{{ point }}</span>
+              </li>
+            </ul>
+
+            <p class="mt-8 text-xs font-semibold tracking-widest text-faint">技术栈 / STACK</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span
+                v-for="tech in featured.stack"
+                :key="tech"
+                class="rounded-full border border-line bg-card px-2.5 py-1 text-xs text-dim"
+              >
+                {{ tech }}
+              </span>
+            </div>
+
+            <a
+              :href="featured.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-8 inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-[0_14px_34px_-12px_var(--accent)] transition hover:brightness-110"
+            >
+              {{ featured.linkLabel }} ↗
+            </a>
           </div>
+        </div>
 
-          <!-- 底部箭头 -->
-          <div class="mt-4 flex justify-end">
-            <span class="text-text-dim group-hover:text-accent-light group-hover:translate-x-1 transition-all duration-300 text-sm">
-              进入系列 →
-            </span>
-          </div>
-        </a>
+        <AiWorkflowPanel class="mt-6" />
       </div>
+    </section>
 
-      <!-- ═══════════ 单篇文章 ═══════════ -->
-      <h2 class="text-lg font-bold text-text-dim uppercase tracking-wider mb-6">📄 随笔记</h2>
+    <!-- ═══════════════ 系列 ═══════════════ -->
+    <section class="px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-6xl">
+        <p class="eyebrow text-center">系列 / SERIES</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">系列教程</h2>
 
-      <!-- Filter tags -->
-      <div class="flex flex-wrap gap-2 mb-8">
-        <button
-          v-for="t in ['全部', ...articleTags]" :key="t"
-          @click="activeTag = t"
-          class="px-4 py-1.5 text-sm rounded-full border transition-all duration-300"
-          :class="activeTag === t
-            ? 'bg-accent/20 border-accent/40 text-accent-light'
-            : 'border-white/10 text-text-dim hover:border-white/30'"
-        >
-          {{ t }}
-        </button>
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <router-link
+            v-for="s in seriesList"
+            :key="s.route"
+            :to="s.route"
+            class="card card-hover group flex flex-col overflow-hidden"
+          >
+            <div class="h-1 bg-gradient-to-r from-accent to-accent-2" />
+            <div class="flex flex-1 flex-col p-6">
+              <span class="gradient-text text-3xl font-black tracking-tight">{{ s.code }}</span>
+              <h3 class="mt-3 text-lg font-bold tracking-tight transition-colors group-hover:text-accent">
+                {{ s.title }}
+              </h3>
+              <p class="mt-2 flex-1 text-sm leading-relaxed text-dim">{{ s.desc }}</p>
+
+              <div v-if="s.chapterCount" class="mt-5">
+                <div class="flex items-center justify-between text-xs text-faint">
+                  <span>进度</span>
+                  <span>{{ s.doneCount }} / {{ s.chapterCount }}</span>
+                </div>
+                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-soft">
+                  <div
+                    class="h-full rounded-full bg-gradient-to-r from-accent to-accent-2"
+                    :style="{
+                      width: `${((s.doneCount ?? 0) / (s.chapterCount ?? 1)) * 100}%`,
+                    }"
+                  />
+                </div>
+              </div>
+
+              <span
+                v-else
+                class="mt-5 w-fit rounded-full border border-line bg-bg-soft px-2.5 py-1 text-xs text-faint"
+              >
+                {{ s.badge }}
+              </span>
+            </div>
+          </router-link>
+        </div>
       </div>
+    </section>
 
-      <!-- Posts -->
-      <div class="space-y-3">
-        <a
-          v-for="post in filteredPosts" :key="post.title"
-          href="#"
-          class="block glass rounded-xl p-5 group transition-all duration-300"
-        >
-          <div class="flex items-start justify-between gap-4 mb-2">
-            <h3 class="text-base font-bold text-text-bright group-hover:text-accent-light transition-colors">
-              {{ post.title }}
-            </h3>
-            <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-accent/10 text-accent-light border border-accent/20 shrink-0">
-              {{ post.tag }}
-            </span>
-          </div>
-          <p class="text-text-dim text-sm leading-relaxed mb-3">{{ post.excerpt }}</p>
-          <span class="text-text-dim text-xs">{{ post.date }}</span>
-        </a>
+    <!-- ═══════════════ 随笔 ═══════════════ -->
+    <section class="border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-6xl">
+        <p class="eyebrow text-center">随笔 / NOTES</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">随笔记</h2>
+
+        <div class="mt-8 flex flex-wrap justify-center gap-2">
+          <button
+            v-for="t in ['全部', ...articleTags]"
+            :key="t"
+            type="button"
+            class="cursor-pointer rounded-full border px-4 py-1.5 text-sm transition-colors"
+            :class="
+              activeTag === t
+                ? 'accent-soft font-medium text-accent'
+                : 'border-line bg-card text-dim hover:text-ink'
+            "
+            @click="activeTag = t"
+          >
+            {{ t }}
+          </button>
+        </div>
+
+        <div class="mt-10 grid gap-4 md:grid-cols-2">
+          <article v-for="post in filteredPosts" :key="post.title" class="card card-hover p-6">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-bold leading-snug tracking-tight">{{ post.title }}</h3>
+              <span
+                class="shrink-0 rounded-full border border-accent-line bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent"
+              >
+                {{ post.tag }}
+              </span>
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-dim">{{ post.excerpt }}</p>
+            <p class="mt-4 text-xs text-faint">{{ post.date }}</p>
+          </article>
+        </div>
+
+        <p v-if="filteredPosts.length === 0" class="py-16 text-center text-dim">
+          该分类下还没有文章
+        </p>
       </div>
-
-      <p v-if="filteredPosts.length === 0" class="text-center text-text-dim py-20">
-        该分类下暂无文章，敬请期待~
-      </p>
-    </div>
+    </section>
   </main>
 </template>
-
-<style scoped>
-.series-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.08);
-}
-</style>
