@@ -1,382 +1,243 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick } from 'vue'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import SectionHeading from '../components/SectionHeading.vue'
-import ProjectCard from '../components/ProjectCard.vue'
-import BlogPreview from '../components/BlogPreview.vue'
+import { experience, featured, posts, skills } from '../data/content'
+import ProjectCarousel from '../components/ProjectCarousel.vue'
 
-gsap.registerPlugin(ScrollTrigger)
-
-/* ====== Typed text ====== */
-const typedTexts = ['AI 前端工程师', 'Vue / React / Flutter', 'AI Native 实践者', '终身学习者 🚀']
-const currentText = ref('')
-const textIndex = ref(0)
-const charIndex = ref(0)
-const isDeleting = ref(false)
-let timer: number
-
-function type() {
-  const full = typedTexts[textIndex.value]
-  if (isDeleting.value) {
-    currentText.value = full.substring(0, charIndex.value - 1)
-    charIndex.value--
-  } else {
-    currentText.value = full.substring(0, charIndex.value + 1)
-    charIndex.value++
-  }
-
-  if (!isDeleting.value && charIndex.value === full.length) {
-    timer = window.setTimeout(() => { isDeleting.value = true; type() }, 2000)
-    return
-  }
-  if (isDeleting.value && charIndex.value === 0) {
-    isDeleting.value = false
-    textIndex.value = (textIndex.value + 1) % typedTexts.length
-  }
-  timer = window.setTimeout(type, isDeleting.value ? 50 : 100)
-}
-
-/* ====== GSAP Animations ====== */
-let ctx: gsap.Context | null = null
-
-function setupAnimations() {
-  ctx = gsap.context(() => {
-
-    /* --- Hero parallax glow orbs --- */
-    gsap.to('.glow-orb-hero-1', {
-      y: -100, x: 60,
-      scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
-    })
-    gsap.to('.glow-orb-hero-2', {
-      y: 80, x: -50,
-      scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
-    })
-    gsap.to('.glow-orb-hero-3', {
-      scale: 0.5, opacity: 0,
-      scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.8 },
-    })
-    gsap.to('.scroll-hint', {
-      opacity: 0,
-      scrollTrigger: { trigger: '#hero', start: 'top top', end: '15% top', scrub: true },
-    })
-
-    /* --- Helper: animate-in sections --- */
-    const sectionIn = (trigger: string, targets: gsap.TweenTarget, vars: gsap.TweenVars) => {
-      gsap.to(targets, {
-        opacity: 1, y: 0, x: 0, scale: 1,
-        duration: vars.duration || 0.7,
-        stagger: vars.stagger || 0,
-        ease: vars.ease || 'power3.out',
-        scrollTrigger: {
-          trigger,
-          start: vars.start || 'top 75%',
-          toggleActions: 'play none none none',
-        },
-      })
-    }
-
-    sectionIn('#about', '#about .section-heading-wrap', { duration: 0.8 })
-    sectionIn('#about', '#about .about-line', { duration: 0.6, stagger: 0.15, start: 'top 65%' })
-
-    sectionIn('#skills', '#skills .section-heading-wrap', { duration: 0.8 })
-    sectionIn('#skills', '#skills .skill-tag', {
-      duration: 0.4, stagger: { each: 0.03, from: 'random' }, ease: 'back.out(1.7)', start: 'top 65%',
-    })
-
-    sectionIn('#projects', '#projects .section-heading-wrap', { duration: 0.8 })
-    sectionIn('#projects', '#projects .project-card', {
-      duration: 0.7, stagger: 0.12, start: 'top 65%',
-    })
-
-    sectionIn('#blog-section', '#blog-section .section-heading-wrap', { duration: 0.8 })
-    sectionIn('#blog-section', '#blog-section .blog-preview-item', {
-      duration: 0.5, stagger: 0.12, start: 'top 65%',
-    })
-    sectionIn('#blog-section', '#blog-section .blog-cta', {
-      duration: 0.6, ease: 'back.out(1.7)', start: 'top 55%',
-    })
-
-    sectionIn('#contact-section', '#contact-section .section-heading-wrap', { duration: 0.8 })
-    sectionIn('#contact-section', '#contact-section .contact-content', {
-      duration: 0.8, start: 'top 65%',
-    })
-    sectionIn('#contact-section', '#contact-section .contact-btn', {
-      duration: 0.6, ease: 'elastic.out(1, 0.5)', start: 'top 60%',
-    })
-
-  })
-}
-
-onMounted(() => {
-  type()
-  nextTick(() => setupAnimations())
-})
-
-onUnmounted(() => {
-  clearTimeout(timer)
-  ctx?.revert()
-})
-
-/* ====== Data ====== */
-const skills = [
-  { name: 'JavaScript / TS', color: '#F7DF1E' },
-  { name: 'Vue 3', color: '#4FC08D' },
-  { name: 'React', color: '#61DAFB' },
-  { name: 'Flutter', color: '#02569B' },
-  { name: 'Vite', color: '#646CFF' },
-  { name: 'Ant Design', color: '#0170FE' },
-  { name: 'ECharts', color: '#AA344D' },
-  { name: 'PixiJS', color: '#E72263' },
-  { name: 'Pinia / Zustand', color: '#FFD859' },
-  { name: 'Tailwind CSS', color: '#06B6D4' },
-  { name: 'Claude Code', color: '#D97706' },
-  { name: 'Cursor', color: '#fff' },
-  { name: 'MCP / Skills', color: '#4285F4' },
-  { name: 'Git', color: '#F05032' },
-  { name: 'GSAP', color: '#88CE02' },
-  { name: 'D3.js', color: '#F9A03C' },
-]
-
-const projects = [
-  {
-    title: '霸王茶姬 App & H5',
-    subtitle: '下单 · 支付 · 优惠券 · 游戏化运营',
-    desc: 'Flutter + React 双端，独立负责礼品卡/券包/结算/支付等核心模块，AI Coding 深度融入开发流程。',
-    tags: ['Flutter', 'React', 'BLoC', 'PixiJS'],
-    gradient: 'from-violet-600 to-purple-900',
-  },
-  {
-    title: '理想汽车 · 阵地系统',
-    subtitle: '线下建设数字化管理平台',
-    desc: '主导前端架构与工程化建设，沉淀 50+ 业务组件，推动 AI Coding 落地，约 30% 开发由 AI 辅助。',
-    tags: ['Vue 3', 'TypeScript', 'Ant Design Vue', 'Pinia'],
-    gradient: 'from-blue-600 to-indigo-900',
-  },
-  {
-    title: '鄂尔多斯 · 渠道管理',
-    subtitle: '配置化页面体系 + 企业 UI 组件库',
-    desc: 'Schema 驱动页面渲染，开发效率 ↑60%，沉淀 40+ 跨项目复用组件，PC + 企业微信双端。',
-    tags: ['React', 'TypeScript', 'Ant Design', 'Redux'],
-    gradient: 'from-emerald-600 to-teal-900',
-  },
-  {
-    title: '罕见病 AI 诊断平台',
-    subtitle: 'LLM + RAG + 知识图谱',
-    desc: 'Vue 3 构建可扩展 AI 应用架构，集成流式输出、知识图谱可视化、医疗知识库检索增强。',
-    tags: ['Vue 3', 'D3.js', 'SSE', 'Naive UI'],
-    gradient: 'from-rose-600 to-pink-900',
-  },
-]
-
-const blogPosts = [
-  { title: '如何用 Claude Code + MCP 搭建你的 AI 开发工作流', date: '2026-06-20', tag: 'AI Coding' },
-  { title: 'Vue 3 组合式 API 实战：从 Mixins 到 Composables', date: '2026-06-10', tag: 'Vue' },
-  { title: 'Flutter 入门踩坑记：一个前端视角的跨端实践', date: '2026-05-28', tag: 'Flutter' },
-]
+const email = '447256217zhangrui@gmail.com'
+const recentPosts = posts.slice(0, 3)
 </script>
 
 <template>
   <main>
-    <!-- ═══════════ HERO ═══════════ -->
-    <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div class="absolute inset-0 bg-grid" />
-      <div class="glow-orb glow-orb-hero-1 w-[600px] h-[600px] bg-violet-600 -top-40 -right-40" />
-      <div class="glow-orb glow-orb-hero-2 w-[500px] h-[500px] bg-indigo-600 -bottom-20 -left-20" />
-      <div class="glow-orb glow-orb-hero-3 w-[300px] h-[300px] bg-pink-500 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section id="hero" class="relative overflow-hidden px-5 pt-20 pb-24 md:px-8 md:pt-28 md:pb-32">
+      <div
+        class="glow-orb animate-pulse-glow left-1/2 top-0 -translate-x-1/2 -translate-y-1/3"
+        style="width: 560px; height: 560px; opacity: 0.18"
+      />
+      <div
+        class="glow-orb animate-float -left-32 top-24 hidden md:block"
+        style="width: 340px; height: 340px; opacity: 0.14; background: var(--accent-2)"
+      />
 
-      <div class="relative z-10 text-center px-6 max-w-3xl mx-auto">
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm mb-8">
-          <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          <span class="text-text-dim">目前在积极看机会</span>
-          <span class="text-accent-light font-medium">Open to Work</span>
-        </div>
+      <div class="relative mx-auto max-w-3xl text-center">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs text-dim"
+        >
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+          </span>
+          在做自己的产品 · 全栈
+        </span>
 
-        <h1 class="text-5xl md:text-7xl font-black mb-4 tracking-tight">
-          Hi, I'm
-          <span class="gradient-text">张瑞</span>
+        <h1 class="mt-7 text-4xl font-black tracking-tight sm:text-5xl md:text-6xl">
+          你好，我是<span class="gradient-text">张瑞</span>
         </h1>
 
-        <p class="text-xl md:text-2xl text-text-dim mb-8 h-8">
-          <span>{{ currentText }}</span><span class="cursor" />
+        <p class="mx-auto mt-6 max-w-xl text-base leading-relaxed text-dim md:text-lg">
+          全栈工程师——做前端，也做后端。<br class="hidden sm:inline" />
+          用 Vue、React 与 Spring Boot 写完整的产品，把 AI 放进真实的开发流程里。
         </p>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div class="mt-9 flex flex-wrap justify-center gap-3">
           <a
-            href="#contact-section"
-            class="px-8 py-3 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold hover:from-indigo-500 hover:to-violet-500 transition-all duration-300 shadow-lg shadow-indigo-500/25 animate-pulse-glow"
+            href="#works"
+            class="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_34px_-12px_var(--accent)] transition hover:brightness-110"
           >
-            🤝 联系我
+            看看我的作品
           </a>
-          <a
-            href="/blog"
-            class="px-8 py-3 rounded-full glass text-text-bright font-medium hover:border-accent/50 transition-all duration-300"
+          <router-link
+            to="/blog"
+            class="rounded-full border border-line bg-card px-6 py-3 text-sm font-semibold transition hover:border-accent-line hover:text-accent"
           >
-            📝 读我的分享
-          </a>
-        </div>
-
-        <div class="scroll-hint mt-16">
-          <span class="text-text-dim text-sm">向下滚动</span>
-          <div class="mt-2 text-accent">↓</div>
+            读我的分享
+          </router-link>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════ ABOUT ═══════════ -->
-    <section id="about" class="relative py-32 px-6">
-      <div class="section-heading-wrap anim-init">
-        <SectionHeading emoji="🧠" title="关于我" />
-      </div>
+    <!-- ═══════════════ 关于 ═══════════════ -->
+    <section id="about" v-reveal class="reveal border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-3xl">
+        <p class="eyebrow text-center">关于 / ABOUT</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">关于我</h2>
 
-      <div class="max-w-3xl mx-auto mt-16 space-y-6">
-        <div v-for="(p, i) in [
-          '一个把 AI 写进日常开发流程的前端工程师。8 年实打实的项目经验，从 0 到 1 搭过架构，也填过前人留下的坑。',
-          '长期深度使用 Claude Code、Cursor、MCP，AI 已经融入需求分析、架构设计、代码生成、重构到测试的全流程。不只自己用，还在团队里推广，帮大家一起提效。',
-          '写过 Vue、React、Flutter，搞过企业级架构、组件库建设、配置化页面体系。PC、H5、小程序、App 都碰过，跨端踩坑经验丰富。',
-          '相信好的工程师不只写代码，更写「可维护的系统」。热爱琢磨工程化——规范怎么定、流程怎么优化、团队怎么协作更丝滑。'
-        ]" :key="i" class="about-line anim-init flex gap-4">
-          <div class="mt-1.5 w-2 h-2 rounded-full bg-accent shrink-0" />
-          <p class="text-text-dim text-lg leading-relaxed">{{ p }}</p>
+        <div class="mt-10 space-y-4 text-center leading-relaxed text-dim">
+          <p>我做了 8 年前端，从 0 到 1 搭过几个系统的架构，也填过别人留下的坑。</p>
+          <p>日常用 Claude Code，AI 参与需求梳理、编码和测试这些环节。</p>
+          <p>写过 Vue、React、Flutter，也写 Java 和 Spring Boot；PC、H5、小程序、App 都做过一些。</p>
+          <p>比较在意的是系统好不好维护——规范怎么定、流程怎么走、组件怎么复用。</p>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════ SKILLS ═══════════ -->
-    <section id="skills" class="relative py-32 px-6">
-      <div class="section-heading-wrap anim-init">
-        <SectionHeading emoji="🛠" title="技能工具箱" />
-      </div>
+    <!-- ═══════════════ 作品 ═══════════════ -->
+    <section id="works" v-reveal class="reveal px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-6xl">
+        <p class="eyebrow text-center">作品 / WORKS</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">自己做的产品</h2>
+        <p class="mx-auto mt-4 max-w-xl text-center text-dim">
+          从客户端到服务端到线上部署，都是一个人做的。
+        </p>
 
-      <div class="max-w-4xl mx-auto mt-16 flex flex-wrap justify-center gap-3">
-        <span
-          v-for="skill in skills"
-          :key="skill.name"
-          class="skill-tag anim-init px-4 py-2 rounded-full text-sm font-medium border cursor-default"
-          :style="{
-            color: skill.color,
-            borderColor: skill.color + '33',
-            backgroundColor: skill.color + '0d',
-          }"
+        <!--
+          首页只做概览：一张卡、一句技术栈、一个入口。
+          工程要点和 AI 工作流都在详情页（/blog#works），点进去才展开。
+        -->
+        <router-link
+          :to="{ path: '/blog', hash: '#works' }"
+          class="card card-hover group mt-12 block overflow-hidden"
         >
-          {{ skill.name }}
-        </span>
+          <div class="grid md:grid-cols-2">
+            <div class="border-b border-line md:border-b-0 md:border-r">
+              <ProjectCarousel :images="featured.images" :alt="featured.title" />
+            </div>
+
+            <div class="flex flex-col justify-center p-7 md:p-10">
+              <h3 class="text-2xl font-black tracking-tight md:text-3xl">{{ featured.title }}</h3>
+              <p class="mt-2.5 text-sm text-dim">{{ featured.subtitle }}</p>
+
+              <div class="mt-6 flex flex-wrap gap-2">
+                <span
+                  v-for="tech in featured.stack.slice(0, 6)"
+                  :key="tech"
+                  class="rounded-full border border-line bg-bg-soft px-2.5 py-1 text-xs text-dim"
+                >
+                  {{ tech }}
+                </span>
+                <span
+                  v-if="featured.stack.length > 6"
+                  class="rounded-full border border-line bg-bg-soft px-2.5 py-1 text-xs text-faint"
+                >
+                  +{{ featured.stack.length - 6 }}
+                </span>
+              </div>
+
+              <span class="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+                查看详情
+                <span class="inline-block transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </div>
+          </div>
+        </router-link>
       </div>
     </section>
 
-    <!-- ═══════════ PROJECTS ═══════════ -->
-    <section id="projects" class="relative py-32 px-6">
-      <div class="section-heading-wrap anim-init">
-        <SectionHeading emoji="🚀" title="做过的事" />
-      </div>
+    <!-- ═══════════════ 技能 ═══════════════ -->
+    <section id="skills" v-reveal class="reveal border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-5xl">
+        <p class="eyebrow text-center">技能 / STACK</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">技能工具箱</h2>
 
-      <div class="max-w-5xl mx-auto mt-16 grid md:grid-cols-2 gap-6">
-        <div v-for="p in projects" :key="p.title" class="project-card anim-init">
-          <ProjectCard v-bind="p" />
+        <div class="mt-12 space-y-8">
+          <div v-for="g in skills" :key="g.group">
+            <p class="text-xs font-semibold tracking-widest text-faint">{{ g.group }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span
+                v-for="item in g.items"
+                :key="item"
+                class="cursor-default rounded-full border border-line bg-card px-3.5 py-1.5 text-sm transition-colors hover:border-accent-line hover:text-accent"
+              >
+                {{ item }}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ═══════════ BLOG PREVIEW ═══════════ -->
-    <section id="blog-section" class="relative py-32 px-6">
-      <div class="section-heading-wrap anim-init">
-        <SectionHeading emoji="📝" title="技能分享" />
-      </div>
+    <!-- ═══════════════ 经历 ═══════════════ -->
+    <section id="experience" v-reveal class="reveal px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-6xl">
+        <p class="eyebrow text-center">经历 / EXPERIENCE</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">做过的事</h2>
 
-      <div class="max-w-3xl mx-auto mt-16 space-y-4">
-        <div v-for="post in blogPosts" :key="post.title" class="blog-preview-item anim-init">
-          <BlogPreview v-bind="post" />
+        <div class="mt-12 grid gap-5 md:grid-cols-2">
+          <article
+            v-for="(p, i) in experience"
+            :key="p.title"
+            v-reveal
+            class="card card-hover reveal flex flex-col overflow-hidden"
+            :style="{ transitionDelay: `${i * 70}ms` }"
+          >
+            <div class="h-1 bg-gradient-to-r from-accent to-accent-2" />
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="text-lg font-bold tracking-tight">{{ p.title }}</h3>
+              <p class="mt-1 text-sm font-medium text-accent">{{ p.subtitle }}</p>
+              <p class="mt-3 flex-1 text-sm leading-relaxed text-dim">{{ p.desc }}</p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <span
+                  v-for="t in p.tags"
+                  :key="t"
+                  class="rounded-md border border-line bg-bg-soft px-2 py-0.5 text-xs text-dim"
+                >
+                  {{ t }}
+                </span>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
+    </section>
 
-      <div class="blog-cta anim-init text-center mt-12">
+    <!-- ═══════════════ 写作 ═══════════════ -->
+    <section id="writing" v-reveal class="reveal border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+      <div class="mx-auto max-w-5xl">
+        <p class="eyebrow text-center">写作 / WRITING</p>
+        <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">最近在写</h2>
+
+        <div class="mt-12 grid gap-4 md:grid-cols-3">
+          <router-link
+            v-for="(post, i) in recentPosts"
+            :key="post.title"
+            v-reveal
+            to="/blog"
+            class="card card-hover reveal flex flex-col p-6"
+            :style="{ transitionDelay: `${i * 70}ms` }"
+          >
+            <span
+              class="w-fit rounded-full border border-accent-line bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent"
+            >
+              {{ post.tag }}
+            </span>
+            <h3 class="mt-4 flex-1 font-bold leading-snug tracking-tight">{{ post.title }}</h3>
+            <p class="mt-2 text-xs text-faint">{{ post.date }}</p>
+          </router-link>
+        </div>
+
+        <div class="mt-10 text-center">
+          <router-link
+            to="/blog"
+            class="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-5 py-2.5 text-sm font-semibold transition hover:border-accent-line hover:text-accent"
+          >
+            查看全部文章 →
+          </router-link>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ 联系 ═══════════════ -->
+    <section id="contact" v-reveal class="reveal relative overflow-hidden px-5 py-24 md:px-8 md:py-32">
+      <div
+        class="glow-orb left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        style="width: 460px; height: 460px; opacity: 0.14"
+      />
+
+      <div class="relative mx-auto max-w-2xl text-center">
+        <p class="eyebrow">联系 / CONTACT</p>
+        <h2 class="mt-3 text-3xl font-black tracking-tight md:text-4xl">
+          想聊技术，<span class="gradient-text">或者只是认识一下</span>
+        </h2>
+        <p class="mt-4 text-dim">南京 · 志同道合的话，欢迎交换联系方式</p>
+
         <a
-          href="/blog"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-full glass text-text-bright font-medium hover:border-accent/50 transition-all duration-300"
+          :href="`mailto:${email}`"
+          class="mt-9 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_34px_-12px_var(--accent)] transition hover:brightness-110"
         >
-          查看全部文章
-          <span class="text-accent-light">→</span>
+          ✉️ 给我发邮件
         </a>
+        <p class="mt-6 text-sm text-faint">{{ email }}</p>
       </div>
     </section>
-
-    <!-- ═══════════ CONTACT ═══════════ -->
-    <section id="contact-section" class="relative py-32 px-6">
-      <div class="section-heading-wrap anim-init">
-        <SectionHeading emoji="📬" title="找我聊聊" />
-      </div>
-
-      <div class="max-w-2xl mx-auto mt-16 text-center">
-        <div class="contact-content anim-init">
-          <p class="text-lg text-text-dim mb-4">
-            如果你正在找一位 <span class="text-accent-light font-semibold">AI 前端方向</span> 的伙伴——
-          </p>
-          <p class="text-lg text-text-dim mb-10">
-            或者只是想 <span class="text-text-bright">交流技术、聊聊 AI Coding</span>，都欢迎联系我。
-          </p>
-        </div>
-
-        <div class="contact-btn anim-init">
-          <a
-            href="mailto:447256217zhangrui@gmail.com"
-            class="inline-flex items-center gap-3 px-10 py-4 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-lg font-semibold hover:from-indigo-500 hover:to-violet-500 transition-all duration-300 shadow-xl shadow-indigo-500/30"
-          >
-            <span class="text-2xl">✉️</span>
-            给我发邮件
-          </a>
-        </div>
-
-        <p class="mt-10 text-sm text-text-dim">
-          📍 南京 · 也看远程机会
-        </p>
-      </div>
-    </section>
-
   </main>
 </template>
-
-<style scoped>
-.glow-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.12;
-  pointer-events: none;
-}
-
-/* GSAP will animate these from hidden → visible */
-.anim-init {
-  opacity: 0;
-}
-.section-heading-wrap.anim-init,
-.about-line.anim-init {
-  transform: translateY(40px);
-}
-.project-card.anim-init {
-  transform: translateY(60px);
-}
-.blog-preview-item.anim-init {
-  transform: translateX(-30px);
-}
-.skill-tag.anim-init {
-  transform: scale(0);
-}
-.contact-btn.anim-init {
-  transform: scale(0.5);
-}
-.contact-content.anim-init {
-  transform: translateY(40px);
-}
-.blog-cta.anim-init {
-  transform: scale(0.8);
-}
-
-.cursor::after {
-  content: '|';
-  animation: blink 1s step-end infinite;
-  color: #6366f1;
-}
-@keyframes blink {
-  50% { opacity: 0; }
-}
-</style>

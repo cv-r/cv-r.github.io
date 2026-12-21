@@ -1,13 +1,58 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-mode="light" data-accent="blue">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rui Zhang | AI 前端工程师</title>
+    <title>张瑞 · Rui Zhang — 全栈工程师</title>
+    <meta
+      name="description"
+      content="张瑞的个人站点。做前端也做后端——Vue、React、Taro、Spring Boot，以及把 AI 放进真实的开发流程。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <!--
+      首屏主题脚本：必须在样式生效前跑，否则会先闪一下默认主题。
+      逻辑要和 src/composables/useTheme.ts 保持一致。
+    -->
+    <script>
+      (function () {
+        var ACCENTS = ['blue', 'violet', 'orange', 'green', 'rose']
+        var THEME_COLOR = { light: '#ffffff', dark: '#08080f' }
+        var root = document.documentElement
+        var accent = 'blue'
+        var pref = 'system'
+
+        try {
+          var a = localStorage.getItem('zr-blog::accent')
+          if (ACCENTS.indexOf(a) >= 0) accent = a
+          var m = localStorage.getItem('zr-blog::mode')
+          if (m === 'light' || m === 'dark' || m === 'system') pref = m
+        } catch (e) {
+          /* 隐私模式读不到，用默认值 */
+        }
+
+        var dark =
+          pref === 'dark' ||
+          (pref === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+
+        root.setAttribute('data-accent', accent)
+        root.setAttribute('data-mode', dark ? 'dark' : 'light')
+
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', dark ? THEME_COLOR.dark : THEME_COLOR.light)
+      })()
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="app"></div>

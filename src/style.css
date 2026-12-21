@@ -1,79 +1,269 @@
 @import "tailwindcss";
 
-@theme {
-  --color-accent: #6366f1;
-  --color-accent-light: #818cf8;
-  --color-accent-dark: #4f46e5;
-  --color-neon: #a78bfa;
-  --color-pink: #ec4899;
-  --color-surface: #08080f;
-  --color-surface-card: #12121f;
-  --color-surface-hover: #1c1c33;
-  --color-text: #cbd5e1;
-  --color-text-dim: #64748b;
-  --color-text-bright: #f1f5f9;
+/* ============================================================
+   主题系统
+   ------------------------------------------------------------
+   <html data-mode="light|dark">    ← 明暗（system 由 JS 解析后写入）
+   <html data-accent="blue|…">      ← 强调色
+   两个属性都由 index.html 的首屏脚本 + useTheme 写入。
+   顺序：先给默认值，再让带属性选择器覆盖（特异性更高，与顺序无关）。
+   ============================================================ */
+
+/* ---------- 明暗：默认（浅色） ---------- */
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f6f7fb;
+  --card: #ffffff;
+  --card-2: #fbfbfe;
+  --line: rgb(10 12 24 / 0.09);
+  --line-strong: rgb(10 12 24 / 0.16);
+  --ink: #0b0c14;
+  --dim: #576072;
+  --faint: #98a0b3;
+  --shadow: 0 1px 2px rgb(12 14 30 / 0.04), 0 12px 32px -12px rgb(12 14 30 / 0.14);
+  --shadow-lg: 0 2px 4px rgb(12 14 30 / 0.05), 0 28px 60px -20px rgb(12 14 30 / 0.22);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root[data-mode='dark'] {
+  --bg: #08080f;
+  --bg-soft: #0c0c16;
+  --card: #12121f;
+  --card-2: #171728;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --ink: #edeff7;
+  --dim: #9aa2b8;
+  --faint: #666d80;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.5), 0 28px 60px -20px rgb(0 0 0 / 0.75);
 }
 
-html {
-  scroll-behavior: smooth;
+/* ---------- 强调色：默认蓝 ---------- */
+:root {
+  --accent: #3b82f6;
+  --accent-2: #6366f1;
+}
+:root[data-accent='blue'] {
+  --accent: #3b82f6;
+  --accent-2: #6366f1;
+}
+:root[data-accent='violet'] {
+  --accent: #8b5cf6;
+  --accent-2: #d946ef;
+}
+:root[data-accent='orange'] {
+  --accent: #f97316;
+  --accent-2: #f59e0b;
+}
+:root[data-accent='green'] {
+  --accent: #10b981;
+  --accent-2: #84cc16;
+}
+:root[data-accent='rose'] {
+  --accent: #f43f5e;
+  --accent-2: #ec4899;
 }
 
-body {
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  overflow-x: hidden;
+/* 强调色的柔和底色：深浅模式下浓度不同，单独给 */
+:root {
+  --accent-soft: color-mix(in oklab, var(--accent) 10%, transparent);
+  --accent-line: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+:root[data-mode='dark'] {
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
+  --accent-line: color-mix(in oklab, var(--accent) 38%, transparent);
 }
 
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: #08080f; }
-::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+/* ============================================================
+   把上面的变量映射成 Tailwind 工具类
+   inline 是关键：生成的是 var(--color-x) 而不是把值复制进去，
+   这样运行时切主题工具类才会跟着变。
+   ============================================================ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-dim: var(--dim);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
 
-.gradient-text {
-  background: linear-gradient(135deg, #6366f1, #a78bfa, #ec4899);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --radius-card: 1rem;
+  --shadow-card: var(--shadow);
+  --shadow-float: var(--shadow-lg);
 }
 
-.glass {
-  background: rgba(18, 18, 31, 0.65);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(99, 102, 241, 0.12);
+/* ============================================================
+   基础
+   ============================================================ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* 主题切换时整体过渡一下，但别拖慢交互 */
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 固定顶栏会盖住锚点标题 */
+  :target,
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
 }
 
-.glass:hover {
-  border-color: rgba(99, 102, 241, 0.35);
-  background: rgba(28, 28, 51, 0.75);
+/* ============================================================
+   可复用原语（放 components 层，工具类仍能覆盖）
+   ============================================================ */
+@layer components {
+  /* 渐变文字：当前强调色 → 第二色 */
+  .gradient-text {
+    background-image: linear-gradient(120deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* 玻璃面板 */
+  .glass {
+    background: color-mix(in oklab, var(--card) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid var(--line);
+  }
+
+  /* 卡片 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
+  }
+  .card-hover {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease,
+      border-color 0.35s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-line);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* 标签小字 */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* 柔和的强调色底 */
+  .accent-soft {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+  }
 }
 
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* ============================================================
+   入场动效 —— 由 v-reveal 指令追加 .is-visible
+   隐藏态写在 CSS，可见态只做「添加」，所以不会出现整页空白
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
+/* ============================================================
+   光斑 / 浮动 —— 首页 hero 的氛围层
+   ============================================================ */
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-18px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
 }
-.animate-float { animation: float 6s ease-in-out infinite; }
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
+.animate-float {
+  animation: float 7s ease-in-out infinite;
 }
-.animate-fade-in { animation: fadeInUp 0.8s ease forwards; }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.2); }
-  50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.4); }
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
 }
-.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+.animate-pulse-glow {
+  animation: pulse-glow 6s ease-in-out infinite;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-pulse-glow {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   滚动条
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--accent) 45%, var(--bg));
+  border-radius: 9999px;
+  border: 3px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
