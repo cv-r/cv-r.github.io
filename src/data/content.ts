@@ -19,6 +19,8 @@ import fitness5 from '../assets/works/fitness-5.jpg?w=650&format=webp&quality=80
 import fitness6 from '../assets/works/fitness-6.jpg?w=650&format=webp&quality=80'
 import fitness7 from '../assets/works/fitness-7.jpg?w=650&format=webp&quality=80'
 import fitness8 from '../assets/works/fitness-8.jpg?w=650&format=webp&quality=80'
+import fitnessH5Qr from '../assets/works/fitness-h5-qr.svg'
+import githubQr from '../assets/works/github-qr.svg'
 
 /* ============================================================
    经历 —— 首页「03 经历 / EXPERIENCE」
@@ -75,6 +77,14 @@ export interface AiWorkflow {
   outcome: string
 }
 
+export interface QrLink {
+  url: string
+  /** 二维码图片，import 进来的 svg */
+  image: string
+  label: string
+  note: string
+}
+
 export interface FeaturedProject {
   title: string
   subtitle: string
@@ -84,38 +94,61 @@ export interface FeaturedProject {
   images: string[]
   link: string
   linkLabel: string
+  /** H5 版本入口的二维码（截图是小程序端，H5 扫码打开） */
+  qr: QrLink
   ai: AiWorkflow
 }
 
+/** 其他作品：首页概览和博客详情共用，字段比 featured 少 */
+export interface WorkItem {
+  title: string
+  subtitle: string
+  desc: string
+  points: string[]
+  stack: string[]
+  link: string
+  linkLabel: string
+}
+
 export const featured: FeaturedProject = {
-  title: '每日训练计划',
-  subtitle: '四分化训练打卡 · 每日体重 · 日历记录 · AI 教练',
+  title: '练己',
+  subtitle: '按部位选练 · 每日体重 · 日历与统计 · AI 教练',
   points: [
-    'Taro 4.2.1 一套代码同时构建微信小程序与 H5。',
-    '每天记录四分化训练完成情况与体重，可按日历回看历史。',
-    '数据层共 17 张表；后端 Spring Boot 3.5.6 + Java 17 + MyBatis-Plus + MySQL，Redis 做缓存。',
-    'AI 教练通过 SSE 流式输出接入 DeepSeek，逐字返回建议。',
-    'H5 端启用 PWA / Service Worker，可离线打开。',
-    '提供 5 套配色，各自支持浅色 / 深色 / 跟随系统。',
-    '登录支持邮箱验证码与微信免密两种方式。',
+    'Taro 4.2.1 一套代码同时构建微信小程序与 H5；12 个页面全部进主包、不分包，跳转不再等分包加载。',
+    '按部位选练：胸 / 背 / 肩 / 手臂 / 腿 5 个部位多选，从动作库组合出当天计划，默认 4 组 × 4 次。',
+    '不登录也能用：游客模式的数据只存在本机内存，退出登录自动回到默认计划；登录支持微信一键登录与邮箱验证码。',
+    'AI 能力铺到 9 个入口：流式教练对话、每日激励、动作指导、生成 / 优化计划、训练分析、饮食建议、训练调整建议、用量查询。',
+    'AI 可自备 Key，也可用平台每日免费额度；训练数据、体重、围度、统计与计算器不依赖 AI 也能用。',
+    '数据层 27 张表，Flyway 管理 V1–V17 迁移；后端 Spring Boot 3.5.6 + Java 17 + MyBatis-Plus + MySQL 8.4 + Redis 7.4。',
+    '统计按 7 / 30 天窗口给出本周 vs 上周对比、动作组数榜、体重趋势与 PR；可生成 30 天只读分享链接给好友或朋友圈。',
+    '健康计算器在本地算 BMI、基础代谢、每日热量与蛋白，展示参考食物和计算公式；小程序端接入微信同声传译插件做语音输入。',
+    '5 套配色可切换（赤陶 / 墨蓝 / 苔原 / 暮紫 / 干玫），统一浅色界面。',
   ],
   stack: [
     'Taro 4.2.1',
     'React 18',
     '微信小程序',
+    'H5',
+    'Tailwind CSS v4',
     'Spring Boot 3.5.6',
     'Java 17',
     'MyBatis-Plus',
-    'MySQL',
-    'Redis',
-    'PWA / Service Worker',
+    'MySQL 8.4',
+    'Redis 7.4',
+    'Flyway',
     'SSE',
     'DeepSeek',
   ],
-  // src/assets/works/ 下的 5 张手机竖屏截图，按顺序排；留空就显示「截图位」占位
+  // src/assets/works/ 下的 8 张手机竖屏截图，按顺序排；留空就显示「截图位」占位
   images: [fitness1, fitness2, fitness3, fitness4, fitness5, fitness6, fitness7, fitness8],
-  link: 'https://fitness.ruiyun.asia/',
-  linkLabel: 'fitness.ruiyun.asia',
+  link: 'https://fitness-plan.ruiyun.online/#/pages/index/index',
+  linkLabel: 'fitness-plan.ruiyun.online',
+  qr: {
+    url: 'https://fitness-plan.ruiyun.online/#/pages/index/index',
+    image: fitnessH5Qr,
+    label: '扫码打开 H5 版本',
+    note: '截图来自微信小程序；H5 与小程序同一套代码，扫码即可在手机打开',
+  },
 
   ai: {
     headline: '这个项目是「我指挥、AI 执行」——代码主要由 AI 写，方向和验收在我。',
@@ -186,6 +219,43 @@ export const featured: FeaturedProject = {
     ],
     outcome: '一个人，把 Taro 小程序 · H5 · Spring Boot · MySQL / Redis · 线上部署，整条链路做完。',
   },
+}
+
+/** 作品区里的其他作品 */
+export const otherWorks: WorkItem[] = [
+  {
+    title: 'AI 基础启蒙',
+    subtitle: 'Transformer Explorer · 30 分钟看懂 Transformer',
+    desc: '输入一句话，跟着动画走完 11 步：文字怎么变成数字、Attention 怎么盯住上下文、模型怎么预测下一个词。',
+    points: [
+      '11 步交互式演示：Tokenizer → Embedding → Position → QKV → Attention → Attention Matrix → Multi-Head → Feed Forward → LayerNorm → Residual → Output。',
+      '矩阵乘法、Softmax、Attention、位置编码全部手写实现，零 AI 库依赖，每行代码都能看懂。',
+      '每一步配自动播放动画、SVG 连线图 / 可点击热力图，以及解释「为什么需要它、没有它会怎样」的右侧面板。',
+    ],
+    stack: ['Vue 3', 'TypeScript', 'Pinia', 'Vite', 'UnoCSS', 'SVG'],
+    link: 'https://transformer.ruiyun.online/',
+    linkLabel: 'transformer.ruiyun.online',
+  },
+  {
+    title: 'mapping-image-multi-function',
+    subtitle: '图片 URL 转 Base64 与 Base64 压缩 · npm 开源工具包',
+    desc: '浏览器端的小工具包：把图片 URL 转成 Base64、对已有 Base64 图片按宽高与质量重新压缩，基于 Canvas 实现。',
+    points: [
+      '封装 imageUrlToBase64 / photoCompress 两个 API，支持指定输出宽高、质量和 MIME 类型。',
+      '2020 年发布至今 8 个版本，MIT 协议开源，npm 周下载 50+。',
+    ],
+    stack: ['JavaScript', 'Canvas', 'npm'],
+    link: 'https://www.npmjs.com/package/mapping-image-multi-function',
+    linkLabel: 'npmjs.com · mapping-image-multi-function',
+  },
+]
+
+/** 作品区的 GitHub 二维码：喜欢的话欢迎点星 */
+export const githubProfile = {
+  url: 'https://github.com/cv-r',
+  image: githubQr,
+  label: 'GitHub · cv-r',
+  note: '喜欢的话，欢迎给作者的项目点个星星 ⭐',
 }
 
 /* ============================================================

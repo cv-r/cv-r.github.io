@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { featured, posts, seriesList } from '../data/content'
+import { featured, githubProfile, otherWorks, posts, seriesList } from '../data/content'
 import AiWorkflowPanel from '../components/AiWorkflowPanel.vue'
 import ProjectCarousel from '../components/ProjectCarousel.vue'
+import WorkQr from '../components/WorkQr.vue'
 
 const articleTags = [...new Set(posts.map((p) => p.tag))]
 const activeTag = ref('全部')
@@ -78,10 +79,75 @@ const filteredPosts = computed(() =>
             >
               {{ featured.linkLabel }} ↗
             </a>
+
+            <div class="mt-6">
+              <WorkQr
+                :image="featured.qr.image"
+                :alt="`${featured.title} H5 版本二维码`"
+                :label="featured.qr.label"
+                :note="featured.qr.note"
+                :href="featured.qr.url"
+              />
+            </div>
           </div>
         </div>
 
         <AiWorkflowPanel class="mt-6" />
+
+        <div v-if="otherWorks.length" class="mt-12">
+          <p class="eyebrow text-center">更多作品 / MORE</p>
+          <div class="mt-6 grid gap-5 md:grid-cols-2">
+            <article
+              v-for="work in otherWorks"
+              :key="work.title"
+              class="card flex flex-col p-6"
+            >
+              <h3 class="text-xl font-black tracking-tight">{{ work.title }}</h3>
+              <p class="mt-1 text-sm font-medium text-accent">{{ work.subtitle }}</p>
+              <p class="mt-3 text-sm leading-relaxed text-dim">{{ work.desc }}</p>
+
+              <ul class="mt-5 space-y-2.5">
+                <li
+                  v-for="point in work.points"
+                  :key="point"
+                  class="flex gap-2.5 text-sm leading-relaxed text-dim"
+                >
+                  <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  <span>{{ point }}</span>
+                </li>
+              </ul>
+
+              <div class="mt-5 flex flex-wrap gap-2">
+                <span
+                  v-for="tech in work.stack"
+                  :key="tech"
+                  class="rounded-full border border-line bg-card px-2.5 py-1 text-xs text-dim"
+                >
+                  {{ tech }}
+                </span>
+              </div>
+
+              <a
+                :href="work.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 inline-flex w-fit items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-[0_14px_34px_-12px_var(--accent)] transition hover:brightness-110"
+              >
+                {{ work.linkLabel }} ↗
+              </a>
+            </article>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <WorkQr
+            :image="githubProfile.image"
+            :alt="githubProfile.label"
+            :label="githubProfile.label"
+            :note="githubProfile.note"
+            :href="githubProfile.url"
+          />
+        </div>
       </div>
     </section>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { experience, featured, posts, skills } from '../data/content'
+import { experience, featured, githubProfile, otherWorks, posts, skills } from '../data/content'
 import ProjectCarousel from '../components/ProjectCarousel.vue'
+import WorkQr from '../components/WorkQr.vue'
 
 const email = '447256217zhangrui@gmail.com'
 const recentPosts = posts.slice(0, 3)
@@ -120,6 +121,55 @@ const recentPosts = posts.slice(0, 3)
             </div>
           </div>
         </router-link>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <WorkQr
+            :image="featured.qr.image"
+            :alt="`${featured.title} H5 版本二维码`"
+            :label="featured.qr.label"
+            :note="featured.qr.note"
+            :href="featured.qr.url"
+          />
+          <WorkQr
+            :image="githubProfile.image"
+            :alt="githubProfile.label"
+            :label="githubProfile.label"
+            :note="githubProfile.note"
+            :href="githubProfile.url"
+          />
+        </div>
+
+        <div v-if="otherWorks.length" class="mt-12">
+          <p class="eyebrow text-center">更多作品 / MORE</p>
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <article
+              v-for="work in otherWorks"
+              :key="work.title"
+              class="card card-hover flex flex-col p-6"
+            >
+              <h3 class="text-lg font-bold tracking-tight">{{ work.title }}</h3>
+              <p class="mt-1 text-sm font-medium text-accent">{{ work.subtitle }}</p>
+              <p class="mt-3 flex-1 text-sm leading-relaxed text-dim">{{ work.desc }}</p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <span
+                  v-for="tech in work.stack"
+                  :key="tech"
+                  class="rounded-full border border-line bg-bg-soft px-2.5 py-1 text-xs text-dim"
+                >
+                  {{ tech }}
+                </span>
+              </div>
+              <a
+                :href="work.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-accent"
+              >
+                {{ work.linkLabel }} ↗
+              </a>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
 
