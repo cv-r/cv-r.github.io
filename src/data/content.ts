@@ -16,6 +16,9 @@ import fitness2 from '../assets/works/fitness-2.jpg?w=650&format=webp&quality=80
 import fitness3 from '../assets/works/fitness-3.jpg?w=650&format=webp&quality=80'
 import fitness4 from '../assets/works/fitness-4.jpg?w=650&format=webp&quality=80'
 import fitness5 from '../assets/works/fitness-5.jpg?w=650&format=webp&quality=80'
+import fitness6 from '../assets/works/fitness-6.jpg?w=650&format=webp&quality=80'
+import fitness7 from '../assets/works/fitness-7.jpg?w=650&format=webp&quality=80'
+import fitness8 from '../assets/works/fitness-8.jpg?w=650&format=webp&quality=80'
 
 /* ============================================================
    经历 —— 首页「03 经历 / EXPERIENCE」
@@ -110,7 +113,7 @@ export const featured: FeaturedProject = {
     'DeepSeek',
   ],
   // src/assets/works/ 下的 5 张手机竖屏截图，按顺序排；留空就显示「截图位」占位
-  images: [fitness1, fitness2, fitness3, fitness4, fitness5],
+  images: [fitness1, fitness2, fitness3, fitness4, fitness5, fitness6, fitness7, fitness8],
   link: 'https://fitness.ruiyun.asia/',
   linkLabel: 'fitness.ruiyun.asia',
 
