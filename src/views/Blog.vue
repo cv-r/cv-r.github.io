@@ -87,6 +87,7 @@ const filteredPosts = computed(() =>
                 :label="featured.qr.label"
                 :note="featured.qr.note"
                 :href="featured.qr.url"
+                filename="lianji-h5-qr"
               />
             </div>
           </div>
@@ -146,6 +147,7 @@ const filteredPosts = computed(() =>
             :label="githubProfile.label"
             :note="githubProfile.note"
             :href="githubProfile.url"
+            filename="github-cv-r"
           />
         </div>
       </div>
