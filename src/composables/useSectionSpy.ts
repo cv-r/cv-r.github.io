@@ -19,6 +19,7 @@ export function useSectionSpy(ids: string[]) {
 
   function measure() {
     ticking = false
+    if (typeof window === 'undefined') return
 
     const els = ids
       .map((id) => document.getElementById(id))
@@ -49,6 +50,7 @@ export function useSectionSpy(ids: string[]) {
   }
 
   function remeasure() {
+    if (typeof window === 'undefined') return
     timers.forEach((t) => clearTimeout(t))
     timers.length = 0
     ;[0, 120, 350, 700, 1200].forEach((delay, i) => {

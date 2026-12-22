@@ -36,7 +36,7 @@ const ANCHOR_OFFSET = 80
  * 所以分两条路 —— 见下面的 watcher 和 onViewEnter。
  */
 function scrollToHash(hash: string) {
-  if (!hash) return
+  if (!hash || typeof window === 'undefined') return
   const id = decodeURIComponent(hash.slice(1))
   let tries = 0
 

@@ -70,6 +70,7 @@ const resolvedMode = computed<ResolvedMode>(() =>
 )
 
 function applyToDom() {
+  if (typeof document === 'undefined') return
   const root = document.documentElement
   root.setAttribute('data-accent', accent.value)
   root.setAttribute('data-mode', resolvedMode.value)
@@ -81,6 +82,7 @@ function applyToDom() {
 watch(
   [accent, modePref, resolvedMode],
   () => {
+    if (typeof window === 'undefined') return
     applyToDom()
     try {
       localStorage.setItem(ACCENT_KEY, accent.value)

@@ -1,4 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { SITE_URL, routes, type SeoMeta } from './routes'
+
+/** 客户端路由切换时同步 <title> / description / canonical */
+function canonicalUrl(path: string) {
+  return SITE_URL + (path === '/' ? '/' : path.replace(/\/$/, ''))
+}
+
+function applySeo(route: { path: string; meta: unknown }) {
+  if (typeof document === 'undefined') return
+  const meta = route.meta as Partial<SeoMeta>
+  if (meta.title) document.title = meta.title
+  const desc = document.querySelector('meta[name="description"]')
+  if (desc && meta.description) desc.setAttribute('content', meta.description)
+  const canonical = document.querySelector('link[rel="canonical"]')
+  if (canonical) canonical.setAttribute('href', canonicalUrl(route.path))
+}
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,38 +28,9 @@ const router = createRouter({
     if (savedPosition) return savedPosition
     return { top: 0 }
   },
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: () => import('../views/Home.vue'),
-    },
-    {
-      path: '/blog',
-      name: 'blog',
-      component: () => import('../views/Blog.vue'),
-    },
-    {
-      path: '/series/ai-learn',
-      name: 'ai-learn',
-      component: () => import('../views/series/AiLearn.vue'),
-    },
-    {
-      path: '/series/vue-source',
-      name: 'vue-source',
-      component: () => import('../views/series/VueSource.vue'),
-    },
-    {
-      path: '/series/react-source',
-      name: 'react-source',
-      component: () => import('../views/series/ReactSource.vue'),
-    },
-    {
-      path: '/series/algorithm',
-      name: 'algorithm',
-      component: () => import('../views/series/Algorithm.vue'),
-    },
-  ],
+  routes,
 })
+
+router.afterEach((to) => applySeo(to))
 
 export default router
