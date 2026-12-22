@@ -80,7 +80,7 @@ const filteredPosts = computed(() =>
               {{ featured.linkLabel }} ↗
             </a>
 
-            <div class="mt-6">
+            <div class="mt-6 grid gap-4">
               <WorkQr
                 :image="featured.qr.image"
                 :alt="`${featured.title} H5 版本二维码`"
@@ -88,6 +88,13 @@ const filteredPosts = computed(() =>
                 :note="featured.qr.note"
                 :href="featured.qr.url"
                 filename="lianji-h5-qr"
+              />
+              <WorkQr
+                :image="featured.mpQr.image"
+                :alt="`${featured.title} 小程序码`"
+                :label="featured.mpQr.label"
+                :note="featured.mpQr.note"
+                filename="lianji-mp-qr"
               />
             </div>
           </div>

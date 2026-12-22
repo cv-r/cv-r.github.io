@@ -122,7 +122,7 @@ const recentPosts = posts.slice(0, 3)
           </div>
         </router-link>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <WorkQr
             :image="featured.qr.image"
             :alt="`${featured.title} H5 版本二维码`"
@@ -130,6 +130,13 @@ const recentPosts = posts.slice(0, 3)
             :note="featured.qr.note"
             :href="featured.qr.url"
             filename="lianji-h5-qr"
+          />
+          <WorkQr
+            :image="featured.mpQr.image"
+            :alt="`${featured.title} 小程序码`"
+            :label="featured.mpQr.label"
+            :note="featured.mpQr.note"
+            filename="lianji-mp-qr"
           />
           <WorkQr
             :image="githubProfile.image"

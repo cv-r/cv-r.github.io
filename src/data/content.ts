@@ -21,6 +21,8 @@ import fitness7 from '../assets/works/fitness-7.jpg?w=650&format=webp&quality=80
 import fitness8 from '../assets/works/fitness-8.jpg?w=650&format=webp&quality=80'
 import fitnessH5Qr from '../assets/works/fitness-h5-qr.svg'
 import githubQr from '../assets/works/github-qr.svg'
+// 小程序太阳码是 430×430 的原图，白底黑码，不做压缩转换，保证扫码识别率
+import sunCode from '../assets/works/sunCode.jpg'
 
 /* ============================================================
    经历 —— 首页「03 经历 / EXPERIENCE」
@@ -78,8 +80,9 @@ export interface AiWorkflow {
 }
 
 export interface QrLink {
-  url: string
-  /** 二维码图片，import 进来的 svg */
+  /** 扫码打开的地址；小程序太阳码没有 URL，留空则卡片不渲染外链 */
+  url?: string
+  /** 二维码图片，import 进来的 svg / jpg */
   image: string
   label: string
   note: string
@@ -96,6 +99,8 @@ export interface FeaturedProject {
   linkLabel: string
   /** H5 版本入口的二维码（截图是小程序端，H5 扫码打开） */
   qr: QrLink
+  /** 微信小程序太阳码：微信扫一扫直接打开小程序 */
+  mpQr: QrLink
   ai: AiWorkflow
 }
 
@@ -148,6 +153,11 @@ export const featured: FeaturedProject = {
     image: fitnessH5Qr,
     label: '扫码打开 H5 版本',
     note: '截图来自微信小程序；H5 与小程序同一套代码，扫码即可在手机打开',
+  },
+  mpQr: {
+    image: sunCode,
+    label: '微信扫码打开小程序',
+    note: '微信扫一扫，直接打开「练己」小程序',
   },
 
   ai: {
