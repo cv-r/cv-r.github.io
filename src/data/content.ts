@@ -321,7 +321,10 @@ export interface SeriesMeta {
   title: string
   subtitle: string
   desc: string
+  /** 站内系列页路由 */
   route: string
+  /** 外链地址：有值时卡片直接跳外链（Vue / React 源码跳 GitHub） */
+  href?: string
   /** 有章节进度就画进度条，没有就退化成 badge 文案 */
   chapterCount?: number
   doneCount?: number
@@ -331,30 +334,31 @@ export interface SeriesMeta {
 export const seriesList: SeriesMeta[] = [
   {
     code: 'AI',
-    title: 'AI 学习路径',
-    subtitle: '从 0 到 1 的 AI 开发笔记',
-    desc: '记录我在实际项目里用 AI 的过程，按主题分成 11 章。',
+    title: 'AI 学习资源',
+    subtitle: '市面上值得看的 AI 教程',
+    desc: '官方文档、开源课程、系统课与中文资源，按类别整理的一份清单。',
     route: '/series/ai-learn',
-    chapterCount: 11,
-    doneCount: 4,
+    badge: '精选教程 · 持续更新',
   },
   {
     code: 'VUE',
     title: 'Vue 3 源码',
     subtitle: '从 0 到 1，逐行读一遍源码',
-    desc: '响应式、虚拟 DOM、Diff、编译器，每章读一个模块。',
+    desc: '响应式、虚拟 DOM、Diff、编译器，每章读一个模块。点击直达 Vue 3 源码仓库。',
     route: '/series/vue-source',
+    href: 'https://github.com/vuejs/core',
     chapterCount: 12,
-    doneCount: 3,
+    doneCount: 10,
   },
   {
     code: 'REACT',
     title: 'React 源码',
     subtitle: '从 0 到 1，读 React 的渲染与调度',
-    desc: 'JSX、Fiber、Reconciler、Hooks、Scheduler 的阅读记录。',
+    desc: 'JSX、Fiber、Reconciler、Hooks、Scheduler 的阅读记录。点击直达 React 源码仓库。',
     route: '/series/react-source',
+    href: 'https://github.com/facebook/react',
     chapterCount: 13,
-    doneCount: 4,
+    doneCount: 8,
   },
   {
     code: 'ALGO',
@@ -363,6 +367,147 @@ export const seriesList: SeriesMeta[] = [
     desc: '把题型拆成套路再练。滑动窗口部分整理自灵茶山艾府的公开题单。',
     route: '/series/algorithm',
     badge: '滑动窗口 · 基础已过',
+  },
+]
+
+/* ============================================================
+   AI 学习资源 —— 博客页 AI 卡片点进去的精选教程清单
+   ============================================================ */
+export interface AiResource {
+  title: string
+  /** 来源 / 出品方 */
+  source: string
+  desc: string
+  url: string
+}
+
+export interface AiResourceGroup {
+  group: string
+  items: AiResource[]
+}
+
+export const aiResources: AiResourceGroup[] = [
+  {
+    group: '官方文档 / OFFICIAL',
+    items: [
+      {
+        title: 'Claude 官方文档',
+        source: 'Anthropic',
+        desc: 'Claude API、Prompt 工程、工具调用（Tool Use）与 Agent 开发的一手文档，更新最快。',
+        url: 'https://docs.claude.com/',
+      },
+      {
+        title: 'Claude Code 文档',
+        source: 'Anthropic',
+        desc: 'Claude Code 的安装、CLAUDE.md、Hooks、子代理、MCP 与 Skills 的官方说明。',
+        url: 'https://docs.claude.com/en/docs/claude-code/overview',
+      },
+      {
+        title: 'OpenAI Cookbook',
+        source: 'OpenAI',
+        desc: '官方示例仓库：RAG、函数调用、结构化输出、评估等常见做法的可运行代码。',
+        url: 'https://cookbook.openai.com/',
+      },
+      {
+        title: 'Prompt Engineering Guide',
+        source: 'OpenAI',
+        desc: '官方提示词工程指南：六大策略 + 实战示例，适合当工具书随时翻。',
+        url: 'https://platform.openai.com/docs/guides/prompt-engineering',
+      },
+    ],
+  },
+  {
+    group: '开源课程 / COURSES',
+    items: [
+      {
+        title: 'Anthropic Courses',
+        source: 'Anthropic · GitHub',
+        desc: 'Anthropic 官方开源课程：Prompt 工程、工具调用、Claude Code 实战，带练习和答案。',
+        url: 'https://github.com/anthropics/courses',
+      },
+      {
+        title: 'LLM Course',
+        source: 'Hugging Face',
+        desc: '免费开源的大模型课程：Transformer、微调、量化、部署，章节和代码都齐全。',
+        url: 'https://huggingface.co/learn/llm-course',
+      },
+      {
+        title: 'Short Courses',
+        source: 'DeepLearning.AI',
+        desc: '吴恩达团队的短课合集：Prompt、RAG、Agent、微调，一小时左右一门，偏动手。',
+        url: 'https://www.deeplearning.ai/short-courses/',
+      },
+      {
+        title: 'Generative AI for Beginners',
+        source: 'Microsoft · GitHub',
+        desc: '21 课生成式 AI 入门：从概念到 Prompt、RAG、微调，附代码与课程结构。',
+        url: 'https://github.com/microsoft/generative-ai-for-beginners',
+      },
+      {
+        title: 'AI Agents for Beginners',
+        source: 'Microsoft · GitHub',
+        desc: '面向开发者的 Agent 入门课：Agent 设计模式、工具调用、多 Agent 协作。',
+        url: 'https://github.com/microsoft/ai-agents-for-beginners',
+      },
+    ],
+  },
+  {
+    group: '系统课程 / CLASSIC',
+    items: [
+      {
+        title: 'Neural Networks: Zero to Hero',
+        source: 'Andrej Karpathy',
+        desc: '从反向传播手写起，一路做到 GPT——视频 + 代码，讲透大模型底层。',
+        url: 'https://karpathy.ai/zero-to-hero.html',
+      },
+      {
+        title: 'Practical Deep Learning for Coders',
+        source: 'fast.ai',
+        desc: '面向程序员的实战深度学习课：先跑起来，再回头补原理，免费且配套 Notebook。',
+        url: 'https://course.fast.ai/',
+      },
+      {
+        title: 'Machine Learning Crash Course',
+        source: 'Google',
+        desc: 'Google 官方机器学习入门：概念、TensorFlow 实操与交互练习，体系完整。',
+        url: 'https://developers.google.com/machine-learning/crash-course',
+      },
+      {
+        title: 'Prompt Engineering Guide',
+        source: 'DAIR.AI · 中文版',
+        desc: '开源提示词工程指南，零样本、思维链、RAG 等技巧都有中文翻译和论文出处。',
+        url: 'https://www.promptingguide.ai/zh',
+      },
+    ],
+  },
+  {
+    group: '中文资源 / 中文教程',
+    items: [
+      {
+        title: '动手学深度学习',
+        source: '李沐 等',
+        desc: '开源中文教材 + 配套视频，从线性回归讲到注意力机制，代码可跑。',
+        url: 'https://zh.d2l.ai/',
+      },
+      {
+        title: '生成式 AI 导论',
+        source: '李宏毅 · 台大',
+        desc: '台大公开课，用最直白的方式讲清大模型原理、训练与 Agent 应用。',
+        url: 'https://speech.ee.ntu.edu.tw/~hylee/genai/2024-spring.php',
+      },
+      {
+        title: '神经网络系列',
+        source: '3Blue1Brown',
+        desc: '可视化讲神经网络、反向传播与 Transformer，建立直觉的第一站。',
+        url: 'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi',
+      },
+      {
+        title: 'Machine Learning',
+        source: '吴恩达 · Coursera',
+        desc: '经典机器学习入门课，配套中文字幕，数学直觉和工程实践兼顾。',
+        url: 'https://www.coursera.org/learn/machine-learning',
+      },
+    ],
   },
 ]
 

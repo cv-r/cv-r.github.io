@@ -105,8 +105,12 @@
    基础
    ============================================================ */
 @layer base {
+  /*
+    故意不写 scroll-behavior: smooth：
+    ① 首页区块用了 ScrollTrigger 的 pin，全局平滑滚动会和它打架；
+    ② 锚点平滑滚动由 App.vue 的 scrollToHash() 显式传 behavior: 'smooth' 完成。
+  */
   html {
-    scroll-behavior: smooth;
     /* 主题切换时整体过渡一下，但别拖慢交互 */
     transition: background-color 0.25s ease, color 0.25s ease;
   }
@@ -179,6 +183,17 @@
     background: var(--accent-soft);
     border: 1px solid var(--accent-line);
   }
+
+  /* 首页 hero 的景深层：位移由 scene 上的 --parallax-x/y 驱动，
+     层自己只乘上 --depth（写在 :style 里）。见 HeroParallax.vue */
+  .parallax-layer {
+    transform: translate3d(
+      calc(var(--parallax-x, 0px) * var(--depth, 0)),
+      calc(var(--parallax-y, 0px) * var(--depth, 0)),
+      0
+    );
+    will-change: transform;
+  }
 }
 
 /* ============================================================
@@ -200,9 +215,37 @@
     opacity: 1;
     transform: none;
   }
-  html {
-    scroll-behavior: auto;
-  }
+}
+
+/* ============================================================
+   首页滚动动效（GSAP ScrollTrigger 驱动，见 useHomeMotion.ts）
+   ------------------------------------------------------------
+   隐藏初始态只挂在 .motion-on 下：只有 GSAP 成功加载并接管后
+   才给首页根节点加这个类。加载失败 / JS 没跑时内容照常可见 ——
+   这是对当年「gsap.from() 初始态写在 JS 里导致整页空白」的修法。
+   过渡 / 回调阶段 JS 只负责把可见态写上去。
+   ============================================================ */
+.motion-on .m-fade {
+  opacity: 0;
+}
+.motion-on .m-rise {
+  transform: translateY(110%);
+}
+.motion-on .skill-pill {
+  opacity: 0;
+  transform: translateY(10px) scale(0.85);
+}
+/* 写作卡片：外层管透明度（留给 card-hover 的 hover 位移），内层管翻转位移 */
+.motion-on .post-card {
+  opacity: 0;
+}
+.motion-on .post-card-inner {
+  transform: translateY(28px) rotate(-1.5deg);
+}
+/* 作品截图滚动切换：默认只露第一张，其余交给 GSAP 时间轴 */
+.works-slide:not(:first-child) {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* ============================================================

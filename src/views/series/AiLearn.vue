@@ -1,28 +1,81 @@
 <script setup lang="ts">
-import SeriesPage from '../../components/SeriesPage.vue'
-import type { Chapter } from '../../data/content'
+import { aiResources } from '../../data/content'
 
-const chapters: Chapter[] = [
-  { num: 1,  title: '认知觉醒：什么是 AI Native 开发',        desc: '从「AI 辅助写代码」到「AI 驱动开发」的思维转变，理解 AI Native 工程师的核心竞争力。', status: 'done' },
-  { num: 2,  title: '工欲善其事：Claude Code 从安装到精通',    desc: '环境配置、CLI 基本用法、项目级配置 CLAUDE.md、Hooks 系统，把 Claude Code 变成你的第二大脑。', status: 'done' },
-  { num: 3,  title: 'Cursor 完全指南：AI IDE 的正确打开方式',  desc: 'Tab 补全、内联对话、Composer、Rules for AI、上下文管理，让你的 IDE 会思考。', status: 'done' },
-  { num: 4,  title: 'MCP 协议：连接 AI 与万物的桥梁',           desc: '理解 Model Context Protocol 的设计哲学，手写一个 MCP Server，接入外部工具和数据源。', status: 'writing' },
-  { num: 5,  title: 'Prompt 工程实战：好问题胜过好答案',        desc: '角色设定、分步指令、示例驱动、链式思考——写出让 AI 一次就懂你的 Prompt。', status: 'done' },
-  { num: 6,  title: 'Skills & Slash Commands：封装你的 AI 技能', desc: '把高频操作封装成可复用的 Skill，搭建属于自己的 AI 快捷键体系。', status: 'writing' },
-  { num: 7,  title: 'AI Agent 编排：多智能体协作工作流',         desc: '从单 Agent 到多 Agent 协同——Workflow、Pipeline、Loop-until-dry 模式实战。', status: 'soon' },
-  { num: 8,  title: 'AI 辅助架构设计：从需求到方案',              desc: '用 AI 做技术选型、系统设计评审、风险识别，让架构决策有据可依。', status: 'soon' },
-  { num: 9,  title: 'AI + TDD：先写测试再让 AI 实现',            desc: '测试驱动 + AI 生成的结合：Red-Green-Refactor 循环在 AI 时代的新玩法。', status: 'soon' },
-  { num: 10, title: 'AI Coding 全流程实战：一个项目看全貌',       desc: '从需求分析 → 代码生成 → 重构 → 测试 → 部署，完整走一遍 AI Native 项目。', status: 'soon' },
-  { num: 11, title: '团队推广指南：让 AI 成为团队基础设施',        desc: '如何说服团队、制定 AI Coding 规范、Code Review 策略、效率度量与持续优化。', status: 'soon' },
-]
+/**
+ * AI 学习资源页：博客页 AI 卡片点进来的页面。
+ * 不再按章节写笔记，改成整理市面上值得看的 AI 教程 / 文档 / 课程。
+ */
+const total = aiResources.reduce((n, g) => n + g.items.length, 0)
 </script>
 
 <template>
-  <SeriesPage
-    code="AI"
-    title="AI 学习路径"
-    subtitle="从 0 到 1 的 AI 开发笔记"
-    intro="记录了我在实际项目里使用 AI 的过程。从工具链、Prompt 工程，到还没写完的多 Agent 部分，按主题分成 11 章。"
-    :chapters="chapters"
-  />
+  <main>
+    <!-- ═══════════════ 页头 ═══════════════ -->
+    <header class="relative overflow-hidden px-5 py-16 md:px-8 md:py-20">
+      <div
+        class="glow-orb animate-pulse-glow left-1/2 top-0 -translate-x-1/2 -translate-y-1/2"
+        style="width: 440px; height: 440px; opacity: 0.16"
+      />
+
+      <div class="relative mx-auto max-w-3xl">
+        <router-link
+          to="/blog"
+          class="inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-accent"
+        >
+          ← 返回博客
+        </router-link>
+
+        <div class="mt-8 text-center">
+          <p class="eyebrow">学习资源 / AI RESOURCES</p>
+          <p class="gradient-text mt-2 text-5xl font-black tracking-tight">AI</p>
+          <h1 class="mt-3 text-2xl font-black tracking-tight md:text-3xl">AI 学习资源</h1>
+          <p class="mt-3 text-dim">市面上值得看的 AI 教程、文档与课程</p>
+          <p class="mx-auto mt-5 max-w-2xl leading-relaxed text-dim">
+            按「官方文档 / 开源课程 / 系统课程 / 中文资源」分组整理，每一条都附一句适合谁看。
+          </p>
+
+          <div class="mt-7 flex flex-wrap justify-center gap-2 text-xs">
+            <span class="rounded-full border border-line bg-card px-3 py-1.5 text-dim">
+              共 {{ total }} 个资源
+            </span>
+            <span class="rounded-full border border-accent-line bg-accent-soft px-3 py-1.5 text-accent">
+              持续更新
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 资源清单 ═══════════════ -->
+    <section class="border-t border-line bg-bg-soft px-5 py-16 md:px-8 md:py-20">
+      <div class="mx-auto max-w-4xl space-y-14">
+        <div v-for="g in aiResources" :key="g.group">
+          <h2 class="text-xl font-bold tracking-tight">{{ g.group }}</h2>
+
+          <ul class="mt-6 grid gap-4 md:grid-cols-2">
+            <li v-for="item in g.items" :key="item.url">
+              <a
+                :href="item.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="card card-hover group flex h-full flex-col p-5"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="font-bold leading-snug tracking-tight transition-colors group-hover:text-accent">
+                    {{ item.title }}
+                  </h3>
+                  <span class="shrink-0 text-sm text-faint">↗</span>
+                </div>
+                <p class="mt-1 text-xs font-medium text-accent">{{ item.source }}</p>
+                <p class="mt-3 flex-1 text-sm leading-relaxed text-dim">{{ item.desc }}</p>
+                <span class="mt-4 truncate text-xs text-faint">
+                  {{ item.url.replace(/^https?:\/\//, '') }}
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
 </template>

@@ -28,23 +28,28 @@ src/
 ├── main.ts                      # createApp + router + app.directive('reveal', vReveal)
 ├── App.vue                      # Sticky top nav / mobile menu / router-view / footer
 ├── router/index.ts              # Routes + scrollBehavior (see anchor note below)
-├── style.css                    # Theme system: CSS vars + @theme inline + primitives
+├── style.css                    # Theme system: CSS vars + @theme inline + primitives + motion states
 ├── data/content.ts              # ALL site copy — the single content source
-├── directives/reveal.ts         # v-reveal: the only entry animation
+├── directives/reveal.ts         # v-reveal: IntersectionObserver entry animation
 ├── imagetools.d.ts              # types for `*.jpg?w=…&format=webp` imports (v12 ships none)
 ├── composables/
 │   ├── useTheme.ts              # accent × light/dark, persisted, system-aware
-│   └── useSectionSpy.ts         # Drives the active state of the top nav
+│   ├── useSectionSpy.ts         # Drives the active state of the top nav
+│   └── useHomeMotion.ts         # GSAP ScrollTrigger scroll motion for the home page sections
 ├── components/
 │   ├── ThemeSwitcher.vue        # 3 mode buttons + 5 accent dots
-│   ├── SeriesPage.vue           # Shared layout for the 3 chapter-based series pages
+│   ├── HeroParallax.vue         # Hero backdrop: VueUse pointer / gyro parallax layers
+│   ├── SkillGroups.vue          # Skill chip groups — shared by Home and /experience
+│   ├── SeriesPage.vue           # Shared layout for the chapter-based series pages
 │   ├── AiWorkflowPanel.vue      # featured.ai — detail page only, never on the home page
 │   └── ProjectCarousel.vue      # Project screenshots; placeholder when `images` is empty
 └── views/
-    ├── Home.vue                 # hero / 关于 / 作品(概览) / 技能 / 经历 / 写作 / 联系
-    ├── Blog.vue                 # 作品(#works，详情) / 系列 / 随笔
-    └── series/                  # AiLearn, VueSource, ReactSource (thin wrappers over
-                                 #   SeriesPage) + Algorithm (purpose-built, no chapters)
+    ├── Home.vue                 # hero / 关于 / 作品(滚动切图) / 技能 / 经历(概览) / 写作 / 联系
+    ├── Works.vue                # /works — 作品详情（工程要点 / 二维码 / AI 工作流 / 更多作品）
+    ├── Blog.vue                 # /blog — 系列教程 / 随笔（不再混作品）
+    ├── Experience.vue           # /experience — 经历详情 + 完整技能清单（首页只留概览）
+    └── series/                  # AiLearn (curated AI 资源), VueSource, ReactSource
+                                 #   (SeriesPage wrappers) + Algorithm (purpose-built)
 ```
 
 ### Theme system (accent colour × light/dark)
@@ -71,16 +76,22 @@ The one exception is per-series `chapters`, which stay in each `src/views/series
 
 There are deliberately **two** surfaces for the featured project, and the split matters:
 
-- **`Home.vue` → `#works`** is a **teaser only**: carousel, title, subtitle, the first six stack chips, and a `查看详情 →`. Nothing else. The home page is meant to read as simple and unhurried — don't add the engineering points or the AI panel back here.
-- **`Blog.vue` → `#works`** is the **detail page**: the full `featured.points` list, the whole stack, the external link to the live site, and `<AiWorkflowPanel>`. The home teaser navigates here via `{ path: '/blog', hash: '#works' }`.
+- **`Home.vue` → `#works`** is a **teaser only**: screenshots, title, subtitle, the first six stack chips, and a `查看详情 →`. On desktop the screenshots scrub through on scroll (pinned); on mobile / reduced motion it's `ProjectCarousel`. No QR cards, no otherWorks, no engineering points — all of that lives on the detail page.
+- **`Works.vue` → `/works`** is the **detail page**: the full `featured.points` list, the whole stack, the external link to the live site, `<AiWorkflowPanel>`, the H5 / 小程序 / GitHub QR cards, and `otherWorks`. The home teaser navigates here via `/works`.
+
+`Blog.vue` (`/blog`) is **only** 系列教程 + 随笔 — works detail used to be mixed into it and was split out so 「查看详情」 doesn't dump the reader into 写作.
 
 So: more project content goes on the detail page, not the home page.
+
+### 经历 split — home teaser vs `/experience`
+
+`Home.vue` → `#experience` shows compact cards only (index / title / subtitle / tags), scrolling horizontally while pinned on desktop. Full `desc` + the complete skill groups live on `/experience` (`views/Experience.vue`), linked via `查看完整经历 →`. `SkillGroups.vue` is shared by both. Adding a prerendered route means updating **three** places: `routes.ts`, `scripts/prerender.mjs`'s `routes` array, and `public/sitemap.xml`.
 
 ### Project screenshots
 
 `ProjectCarousel` renders `featured.images`. The screenshots are **phone portrait** (~9:19.5), so the carousel is built for that shape: the current shot sits centred inside a thin phone bezel, and the ones either side peek in at 82% scale / 40% opacity. Switching is by arrow, dot, clicking a peeking neighbour, or touch-swipe. `PEEK_STEP` / `PEEK_SCALE` at the top of the component control how much of the neighbours shows.
 
-The container is `h-full` with a `min-h` rather than a fixed aspect ratio, because it sits in a 2-col grid next to text of varying height (`Home.vue`'s teaser is short, `Blog.vue`'s points list is long) — it stretches to whatever the row gives it. While `featured.images` is empty it shows a dashed phone-shaped placeholder, so the layout is never broken mid-build.
+The container is `h-full` with a `min-h` rather than a fixed aspect ratio, because it sits in a 2-col grid next to text of varying height (`Home.vue`'s teaser is short, `Works.vue`'s points list is long) — it stretches to whatever the row gives it. While `featured.images` is empty it shows a dashed phone-shaped placeholder, so the layout is never broken mid-build.
 
 Images live in `src/assets/works/` and are **imported** in `content.ts` with a vite-imagetools query string, not referenced by URL string:
 
@@ -104,10 +115,10 @@ Anchor scrolling is handled by `scrollToHash()` in `App.vue`, **not** by the rou
 
 Two things make this trickier than it looks:
 
-1. **`Home.vue` and `Blog.vue` both contain `<section id="works">`.** So during a cross-page navigation, an immediate `getElementById('works')` finds the *outgoing* page's element and scrolls to a position that means nothing on the incoming page — the raw `scrollY` then survives the swap and strands the user mid-page. The fix is to not scroll until the swap has happened, which is why `App.vue` splits the work:
+1. **`Home.vue` and `Works.vue` both contain `<section id="works">`.** So during a cross-page navigation, an immediate `getElementById('works')` finds the *outgoing* page's element and scrolls to a position that means nothing on the incoming page — the raw `scrollY` then survives the swap and strands the user mid-page. The fix is to not scroll until the swap has happened, which is why `App.vue` splits the work:
    - **same-page anchor change** (e.g. the nav's 作品 from the home page) — the DOM doesn't swap, so the `route.fullPath` watcher scrolls immediately;
    - **cross-page anchor change** — deferred to `@before-enter` on the `<transition>`, which fires *after* the outgoing view is unmounted and the incoming one is mounted. `before-enter` rather than `after-enter` because the enter animation only touches opacity, so the element's layout is already final — scrolling then avoids a 200 ms blank wait.
-2. **`.reveal` applies `transform: translateY(18px)`,** and `getBoundingClientRect()` includes transforms. Measuring an anchored section that hasn't revealed yet therefore lands it ~18 px off its final position. This is a known, unfixed cosmetic offset — it affects home-page anchors (which are `v-reveal`) but not `Blog.vue`'s `#works` (which isn't).
+2. **`.reveal` applies `transform: translateY(18px)`,** and `getBoundingClientRect()` includes transforms. Measuring an anchored section that hasn't revealed yet therefore lands it ~18 px off its final position. This is a known, unfixed cosmetic offset — it affects home-page anchors (which are `v-reveal`) but not `Works.vue`'s `#works` (which isn't).
 
 `useSectionSpy` measures scroll position directly (not IntersectionObserver) and retries on a timer for the same reason — `App.vue` mounts before the lazily-loaded `Home.vue` renders. The nav's `sections` array must stay in sync with the section `id`s in `Home.vue`.
 
@@ -121,11 +132,13 @@ Global primitives (inside `@layer components`, so utilities can override them): 
 
 ### Animation
 
-GSAP and ScrollTrigger were **removed** (the dependency is gone from `package.json`). The only motion is the `v-reveal` directive plus `.reveal` / `.reveal.is-visible` in CSS.
+Two layers of motion, both with the same rule: **hidden initial states live in CSS, never in JS** (a previous `gsap.from()` version left the whole page blank when ScrollTrigger didn't fire).
 
-Usage: `<section class="reveal" v-reveal>`. The hidden state lives in CSS; the directive only ever **adds** `.is-visible`, never removes it. This is deliberate — a previous version used `gsap.from()`, which put the initial state in JS, and when ScrollTrigger didn't fire the page rendered blank. The directive also short-circuits to visible when `IntersectionObserver` is missing or `prefers-reduced-motion` is set.
-
-For staggered grids, use an inline `transitionDelay` (see the 经历 / 写作 cards in `Home.vue`).
+1. **`v-reveal`** (`directives/reveal.ts` + `.reveal` in `style.css`) — the generic entry animation for content pages. Hidden state is in CSS; the directive only ever **adds** `.is-visible`. Short-circuits to visible without `IntersectionObserver` or under `prefers-reduced-motion`. Usage: `<section class="reveal" v-reveal>`. Don't put `reveal` on a section that contains a pinned element (the `translateY` transform breaks `position: fixed` pinning) — that's why `#works` / `#experience` on the home page have no `v-reveal`.
+2. **Hero parallax** (`HeroParallax.vue`) — VueUse `useMouseInElement` + `useDeviceOrientation`; each frame writes `--parallax-x/y` on the scene, `.parallax-layer` multiplies by inline `--depth`. Never put transform utilities on a layer.
+3. **Home scroll motion** (`composables/useHomeMotion.ts`) — GSAP + ScrollTrigger, **dynamically imported on mount** (separate chunk, never touched during prerender). Per-section signatures: `#about` masked line rise, `#works` pinned screenshot scrub, `#skills` `ScrollTrigger.batch` pill pop, `#experience` pinned horizontal track, `#writing` rotated card rise, `#contact` orb scrub scale. The hidden states are scoped under `.motion-on`, a class added to the home root **only after GSAP resolves** — if loading fails, JS is disabled, or `prefers-reduced-motion` is on, the page renders static and fully visible. Desktop-only pins are gated by `DESKTOP_QUERY` (`(min-width: 768px)`); on mobile the works section falls back to `ProjectCarousel` and experience is a normal vertical list. Breakpoint / reduced-motion changes `teardown()` + rebuild after `nextTick` (don't switch to `gsap.matchMedia` — it races Vue's `v-if` DOM swap).
+   - `html { scroll-behavior: smooth }` is intentionally **not** set: it fights ScrollTrigger pin; anchor scrolling uses `window.scrollTo({ behavior: 'smooth' })` in `App.vue` instead.
+   - Pinned elements are pinned at `top 96px` (below the 64px nav); the works counter text is updated in ScrollTrigger's `onUpdate`.
 
 ## Copy conventions
 

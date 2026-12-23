@@ -21,13 +21,33 @@ export const routes: RouteRecordRaw[] = [
     } satisfies SeoMeta,
   },
   {
+    path: '/works',
+    name: 'works',
+    component: () => import('../views/Works.vue'),
+    meta: {
+      title: '作品 — 张瑞 · Rui Zhang',
+      description:
+        '张瑞的作品：练己小程序（Taro + React + Spring Boot，AI 全流程开发）、AI 基础启蒙 Transformer Explorer、npm 开源工具包。',
+    } satisfies SeoMeta,
+  },
+  {
     path: '/blog',
     name: 'blog',
     component: () => import('../views/Blog.vue'),
     meta: {
-      title: '作品与博客 — 张瑞 · Rui Zhang',
+      title: '博客与系列 — 张瑞 · Rui Zhang',
       description:
-        '张瑞的作品与博客：练己小程序（Taro + React + Spring Boot）、AI 基础启蒙、Vue 3 / React 源码阅读与算法刷题笔记。',
+        '张瑞的写作与系列教程：Vue 3 源码、React 源码、算法刷题、AI 学习资源与工程随笔。',
+    } satisfies SeoMeta,
+  },
+  {
+    path: '/experience',
+    name: 'experience',
+    component: () => import('../views/Experience.vue'),
+    meta: {
+      title: '经历 — 张瑞 · Rui Zhang',
+      description:
+        '张瑞的经历：C 端交易与 B 端管理、线下阵地数字化、配置化页面体系与 UI 组件库、医疗 AI 辅助诊断平台，以及完整的技能清单。',
     } satisfies SeoMeta,
   },
   {
@@ -35,9 +55,9 @@ export const routes: RouteRecordRaw[] = [
     name: 'ai-learn',
     component: () => import('../views/series/AiLearn.vue'),
     meta: {
-      title: 'AI 学习路径 — 张瑞 · Rui Zhang',
+      title: 'AI 学习资源 — 张瑞 · Rui Zhang',
       description:
-        '从 0 到 1 的 AI 开发笔记：Claude Code、MCP 协议、Prompt 工程、Skills 与多 Agent 协作工作流。',
+        '精选 AI 教程与学习资源：Anthropic / OpenAI 官方文档、Prompt 工程指南、大模型课程与中文入门教程。',
     } satisfies SeoMeta,
   },
   {

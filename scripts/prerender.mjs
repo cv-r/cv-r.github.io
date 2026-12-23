@@ -22,7 +22,9 @@ const SITE_URL = 'https://cv.ruiyun.online'
 
 const routes = [
   '/',
+  '/works',
   '/blog',
+  '/experience',
   '/series/ai-learn',
   '/series/vue-source',
   '/series/react-source',
