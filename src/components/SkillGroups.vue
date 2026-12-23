@@ -3,7 +3,6 @@ import { skills } from '../data/content'
 
 /**
  * 技能分组清单：首页「技能」区块和 /experience 详情页共用。
- * 首页的 .skill-pill 会由 useHomeMotion 做逐批弹出的入场（只在首页触发）。
  */
 </script>
 

@@ -160,13 +160,13 @@ watch(
         </div>
       </div>
 
-      <div class="absolute left-[8%] top-[26%] hidden animate-float lg:block">
+      <div class="absolute left-[8%] top-[26%] hidden animate-float xl:block">
         <span class="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-dim">
           <span class="h-1.5 w-1.5 rounded-full bg-accent" />
           Vue 3
         </span>
       </div>
-      <div class="absolute right-[8%] top-[24%] hidden animate-float lg:block" style="animation-delay: -2.6s">
+      <div class="absolute right-[8%] top-[24%] hidden animate-float xl:block" style="animation-delay: -2.6s">
         <span class="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-dim">
           <span class="h-1.5 w-1.5 rounded-full bg-accent-2" />
           Spring Boot
@@ -176,13 +176,13 @@ watch(
 
     <!-- 近景：更靠前的技术标签，位移幅度最大 -->
     <div class="parallax-layer absolute inset-0" :style="{ '--depth': 0.68 }">
-      <div class="absolute left-[13%] top-[64%] hidden animate-float lg:block" style="animation-delay: -4.2s">
+      <div class="absolute left-[13%] top-[64%] hidden animate-float xl:block" style="animation-delay: -4.2s">
         <span class="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-dim">
           <span class="h-1.5 w-1.5 rounded-full bg-accent" />
           Claude Code
         </span>
       </div>
-      <div class="absolute right-[8%] top-[86%] hidden animate-float lg:block" style="animation-delay: -1.4s">
+      <div class="absolute right-[8%] top-[86%] hidden animate-float xl:block" style="animation-delay: -1.4s">
         <span class="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-dim">
           <span class="h-1.5 w-1.5 rounded-full bg-accent-2" />
           Taro

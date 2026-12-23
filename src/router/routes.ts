@@ -1,4 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
+// 首页同步引入：它承担首屏，不能等异步 chunk —— 否则导航和页脚先出来，中间内容后插入
+import Home from '../views/Home.vue'
 
 /** 站点正式域名：canonical / sitemap / og:url 都用它 */
 export const SITE_URL = 'https://cv.ruiyun.online'
@@ -13,7 +15,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: () => import('../views/Home.vue'),
+    component: Home,
     meta: {
       title: '张瑞 · Rui Zhang — 全栈工程师',
       description:
