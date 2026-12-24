@@ -139,9 +139,18 @@ Motion is deliberately light — **GSAP / ScrollTrigger were removed again** aft
 
 `html { scroll-behavior: smooth }` is intentionally not set — anchor scrolling uses `window.scrollTo({ behavior: 'smooth' })` in `App.vue`.
 
-### Home layout — one screen per section
+### Site backdrop (theme-driven scene)
 
-Every top-level home section is `min-h-[calc(100vh-4rem)] flex flex-col justify-center` (4rem = fixed 64px nav), so each region fills one screen and its content is vertically centred. The hero and 关于 are merged into the first screen (`#about`, with `HeroParallax` behind); there is no separate `#about` block.
+`SiteBackdrop.vue` is mounted once in `App.vue` as a fixed `z-0` layer; the page content sits above it (`relative z-10`). It renders two scenes driven by `resolvedMode` from `useTheme`:
+
+- **dark** — deep night gradient + a `<canvas>` starfield: three parallax depths follow the cursor (VueUse `useMouse`), stars twinkle, an occasional meteor streaks across; on touch devices / before any mouse move it auto-drifts slowly. A moon sits top-left and its illuminated shape is computed from today's lunar phase (synodic month 29.5306 d from the 2000-01-06 new moon; SVG lune path, mirrored when waning).
+- **light** — warm sky, sun top-right, drifting clouds, layered hills and swaying grass blades at the bottom; sun / clouds / hills shift slightly with the cursor via CSS vars `--shift-x/y` written on the root (each layer multiplies its `--depth`). The sun's core gradient and halo colour interpolate through `SUN_STOPS` by the visitor's local time (dawn orange → noon pale yellow → dusk rose/red) and refresh every minute along with the moon phase.
+
+One shared rAF loop handles both modes; it pauses on `document.hidden` and under `prefers-reduced-motion` (dark mode then draws a single static frame, light mode's CSS animations are disabled). Because the backdrop is fixed behind everything, section-level backgrounds are **translucent** (`bg-bg-soft/50`), while cards (`bg-card`), the top nav glass and the footer keep enough opacity for readable text. Don't change a section back to opaque `bg-bg-soft` or the scene disappears behind it.
+
+### Home layout
+
+Only the first screen (你好 + 关于, `#about` with `HeroParallax` behind) is `min-h-[calc(100vh-4rem)]` (4rem = fixed 64px nav) and vertically centred. All following sections flow at natural content height with `py-20 md:py-24` — the earlier one-screen-per-section layout existed only for the removed GSAP scroll animations. The home route is imported synchronously in `routes.ts` and `main.ts` waits for `router.isReady()` before mounting, so the first paint shows header + content together (no middle-content pop-in).
 
 ## Copy conventions
 

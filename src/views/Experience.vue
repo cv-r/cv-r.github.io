@@ -39,7 +39,7 @@ import SkillGroups from '../components/SkillGroups.vue'
     </header>
 
     <!-- ═══════════════ 经历详情 ═══════════════ -->
-    <section class="border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+    <section class="border-t border-line bg-bg-soft/50 px-5 py-20 md:px-8 md:py-24">
       <div class="mx-auto max-w-5xl">
         <p class="eyebrow text-center">经历 / EXPERIENCE</p>
         <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">做过的事</h2>
@@ -84,7 +84,7 @@ import SkillGroups from '../components/SkillGroups.vue'
     </section>
 
     <!-- ═══════════════ 出口 ═══════════════ -->
-    <section class="border-t border-line bg-bg-soft px-5 py-16 md:px-8">
+    <section class="border-t border-line bg-bg-soft/50 px-5 py-16 md:px-8">
       <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-3">
         <router-link
           to="/works"

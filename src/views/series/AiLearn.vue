@@ -47,7 +47,7 @@ const total = aiResources.reduce((n, g) => n + g.items.length, 0)
     </header>
 
     <!-- ═══════════════ 资源清单 ═══════════════ -->
-    <section class="border-t border-line bg-bg-soft px-5 py-16 md:px-8 md:py-20">
+    <section class="border-t border-line bg-bg-soft/50 px-5 py-16 md:px-8 md:py-20">
       <div class="mx-auto max-w-4xl space-y-14">
         <div v-for="g in aiResources" :key="g.group">
           <h2 class="text-xl font-bold tracking-tight">{{ g.group }}</h2>

@@ -16,7 +16,7 @@ const aboutLines = [
 
 <template>
   <!--
-    布局约定：每个一级区块占满一屏（视口高度减去 64px 顶栏），内容垂直居中。
+    布局约定：只有首屏（你好 + 关于）占满一屏，后面各区块按内容自然高度连续排布。
     动效只用 v-reveal：元素进入视口时轻微上浮淡入，卡片用行内 transitionDelay 错开。
   -->
   <main>
@@ -73,10 +73,7 @@ const aboutLines = [
     </section>
 
     <!-- ═══════════════ 作品（首页只做概览，工程量 / 二维码 / 更多作品都在独立页 /works） ═══════════════ -->
-    <section
-      id="works"
-      class="flex min-h-[calc(100vh-4rem)] flex-col justify-center border-t border-line px-5 py-12 md:px-8"
-    >
+    <section id="works" class="border-t border-line px-5 py-20 md:px-8 md:py-24">
       <div class="mx-auto w-full max-w-6xl">
         <p v-reveal class="reveal eyebrow text-center">作品 / WORKS</p>
         <h2
@@ -136,10 +133,7 @@ const aboutLines = [
     </section>
 
     <!-- ═══════════════ 技能 ═══════════════ -->
-    <section
-      id="skills"
-      class="flex min-h-[calc(100vh-4rem)] flex-col justify-center border-t border-line bg-bg-soft px-5 py-16 md:px-8"
-    >
+    <section id="skills" class="border-t border-line bg-bg-soft/50 px-5 py-20 md:px-8 md:py-24">
       <div class="mx-auto w-full max-w-5xl">
         <p v-reveal class="reveal eyebrow text-center">技能 / STACK</p>
         <h2
@@ -157,10 +151,7 @@ const aboutLines = [
     </section>
 
     <!-- ═══════════════ 经历（首页只留概览，完整说明在 /experience） ═══════════════ -->
-    <section
-      id="experience"
-      class="flex min-h-[calc(100vh-4rem)] flex-col justify-center border-t border-line px-5 py-12 md:px-8"
-    >
+    <section id="experience" class="border-t border-line px-5 py-20 md:px-8 md:py-24">
       <div class="mx-auto w-full max-w-6xl">
         <p v-reveal class="reveal eyebrow text-center">经历 / EXPERIENCE</p>
         <h2
@@ -216,10 +207,7 @@ const aboutLines = [
     </section>
 
     <!-- ═══════════════ 写作 ═══════════════ -->
-    <section
-      id="writing"
-      class="flex min-h-[calc(100vh-4rem)] flex-col justify-center border-t border-line bg-bg-soft px-5 py-16 md:px-8"
-    >
+    <section id="writing" class="border-t border-line bg-bg-soft/50 px-5 py-20 md:px-8 md:py-24">
       <div class="mx-auto w-full max-w-5xl">
         <p v-reveal class="reveal eyebrow text-center">写作 / WRITING</p>
         <h2
@@ -263,7 +251,7 @@ const aboutLines = [
     <!-- ═══════════════ 联系 ═══════════════ -->
     <section
       id="contact"
-      class="relative flex min-h-[calc(100vh-4rem)] flex-col justify-center overflow-hidden border-t border-line px-5 py-16 md:px-8"
+      class="relative overflow-hidden border-t border-line px-5 py-24 md:px-8 md:py-32"
     >
       <div class="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2">
         <div class="glow-orb animate-pulse-glow inset-0" style="opacity: 0.14" />

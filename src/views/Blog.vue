@@ -35,7 +35,7 @@ const filteredPosts = computed(() =>
     </header>
 
     <!-- ═══════════════ 系列 ═══════════════ -->
-    <section class="border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+    <section class="border-t border-line bg-bg-soft/50 px-5 py-20 md:px-8 md:py-24">
       <div class="mx-auto max-w-6xl">
         <p class="eyebrow text-center">系列 / SERIES</p>
         <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">系列教程</h2>

@@ -84,7 +84,7 @@ const statusClass: Record<Chapter['status'], string> = {
     </header>
 
     <!-- ═══════════════ 章节目录 ═══════════════ -->
-    <section class="border-t border-line bg-bg-soft px-5 py-16 md:px-8 md:py-20">
+    <section class="border-t border-line bg-bg-soft/50 px-5 py-16 md:px-8 md:py-20">
       <div class="mx-auto max-w-4xl">
         <h2 class="text-xl font-bold tracking-tight">章节目录</h2>
 

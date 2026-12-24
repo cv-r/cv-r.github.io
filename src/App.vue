@@ -3,6 +3,7 @@ import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSectionSpy } from './composables/useSectionSpy'
 import ThemeSwitcher from './components/ThemeSwitcher.vue'
+import SiteBackdrop from './components/SiteBackdrop.vue'
 
 /* 顶栏导航与首页小节 id 一一对应 */
 const sections = [
@@ -98,6 +99,9 @@ watch(menuOpen, (open) => {
 
 <template>
   <div class="min-h-screen bg-bg text-ink">
+    <!-- 全站固定背景：深色是星空，浅色是太阳 + 草地 -->
+    <SiteBackdrop />
+
     <!-- ═══ 顶栏 ═══ -->
     <header
       class="fixed inset-x-0 top-0 z-50 border-b transition-all duration-300"
@@ -203,15 +207,15 @@ watch(menuOpen, (open) => {
       </div>
     </div>
 
-    <!-- ═══ 内容 ═══ -->
-    <div class="pt-16">
+    <!-- ═══ 内容（z-10，盖在固定背景之上） ═══ -->
+    <div class="relative z-10 pt-16">
       <router-view v-slot="{ Component }">
         <transition name="page" mode="out-in" @before-enter="onViewEnter">
           <component :is="Component" />
         </transition>
       </router-view>
 
-      <footer class="border-t border-line">
+      <footer class="border-t border-line bg-bg/50 backdrop-blur-sm">
         <div
           class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-10 text-sm text-faint md:flex-row md:px-8"
         >

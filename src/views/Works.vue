@@ -42,7 +42,7 @@ import WorkQr from '../components/WorkQr.vue'
     </header>
 
     <!-- ═══════════════ 练己详情 ═══════════════ -->
-    <section id="works" class="border-t border-line bg-bg-soft px-5 py-20 md:px-8 md:py-24">
+    <section id="works" class="border-t border-line bg-bg-soft/50 px-5 py-20 md:px-8 md:py-24">
       <div class="mx-auto max-w-6xl">
         <p class="eyebrow text-center">作品 / WORKS</p>
         <h2 class="mt-2 text-center text-3xl font-black tracking-tight md:text-4xl">

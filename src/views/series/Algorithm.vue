@@ -108,7 +108,7 @@ function url(p: Problem) {
     </header>
 
     <!-- ═══════════════ 题单 ═══════════════ -->
-    <section class="border-t border-line bg-bg-soft px-5 py-16 md:px-8 md:py-20">
+    <section class="border-t border-line bg-bg-soft/50 px-5 py-16 md:px-8 md:py-20">
       <div class="mx-auto max-w-4xl space-y-5">
         <article v-for="s in SECTIONS" :key="s.no" class="card p-6">
           <div class="flex flex-wrap items-baseline gap-3">
